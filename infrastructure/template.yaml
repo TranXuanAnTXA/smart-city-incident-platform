@@ -1,0 +1,30 @@
+AWSTemplateFormatVersion: '2010-09-09'
+Transform: AWS::Serverless-2016-10-31
+Description: >
+  Smart City Incident Platform (Phase 1) - Citizen Urban Incident Reporting System
+  with Image Moderation on AWS Learner Lab (us-east-1).
+
+Parameters:
+  ProjectTag:
+    Type: String
+    Default: SmartCity-GovCitizen
+    Description: Tag Project bat buoc cho tat ca tai nguyen AWS.
+  OwnerTag:
+    Type: String
+    Default: "[TenKhongDau]"
+    Description: Tag Owner (ten khong dau) cho tat ca tai nguyen AWS.
+
+Globals:
+  Function:
+    # Cac ham Lambda trong Learner Lab chi su dung LabRole co san, khong tao IAM role moi:
+    # Role: !Sub arn:aws:iam::${AWS::AccountId}:role/LabRole
+    Tags:
+      Project: !Ref ProjectTag
+      Owner: !Ref OwnerTag
+
+# Ghi chu IAM (AWS Learner Lab - us-east-1):
+# Tat ca dich vu can IAM Role (Lambda, Step Functions, API Gateway...) chi su dung LabRole:
+#   arn:aws:iam::${AWS::AccountId}:role/LabRole
+
+# TODO: Khai bao tai nguyen S3, DynamoDB, SNS o buoc sau.
+Resources: {}
