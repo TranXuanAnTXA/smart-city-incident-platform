@@ -1,20 +1,85 @@
 # Đặc tả API (Phase 1)
 
-Tài liệu mô tả hợp đồng API cho hệ thống **Citizen Urban Incident Reporting System with Image Moderation** qua Amazon API Gateway.
+Tài liệu mô tả hợp đồng API ban đầu cho hệ thống **Citizen Urban Incident Reporting System with Image Moderation** qua Amazon API Gateway.
 
-## Danh sách Endpoint
+## Danh sách endpoint
 
-| Method & Path | Đầu vào | Đầu ra | Mô tả |
+| Method | Endpoint | Đầu vào | Đầu ra |
 | --- | --- | --- | --- |
-| `GET /upload-url` | Query/Param: `content_type` | `upload_url`, `s3_key` | Cấp presigned URL để client tải ảnh trực tiếp lên S3 (prefix `uploads/`). |
-| `POST /reports` | Body: `description`, `incident_type`, `lat`, `lng`, `s3_key`, `contact_email` | HTTP `202`, `report_id`, `status` | Tiếp nhận báo cáo, lưu trạng thái ban đầu `RECEIVED` vào DynamoDB và kích hoạt Step Functions. |
-| `GET /reports/{id}` | Path: `id` (`report_id`) | Trạng thái (`status`) và kết quả xử lý | Tra cứu tiến trình và kết quả kiểm duyệt/định tuyến của một báo cáo cụ thể. |
-| `GET /reports` | Query (tùy chọn): `status` | Danh sách báo cáo cho bản đồ | Lấy danh sách sự cố (có thể lọc theo `status`) để hiển thị lên bản đồ. |
+| `GET` | `/upload-url` | Query: `content_type` | `upload_url`, `s3_key` |
+| `POST` | `/reports` | Body: `description`, `type`, `lat`, `lng`, `imageKey`, `email` | HTTP `202`, `reportId`, `status` |
+| `GET` | `/reports/{reportId}` | Path: `reportId` | Trạng thái và kết quả báo cáo |
+| `GET` | `/reports` | Query tùy chọn: `status` | Danh sách báo cáo |
 
-## Bảng trạng thái xử lý (`status`)
+### `GET /upload-url`
 
-| Trạng thái | Ý nghĩa | Điều kiện chuyển trạng thái |
-| --- | --- | --- |
-| `RECEIVED` | Đã tiếp nhận báo cáo | API `POST /reports` kiểm tra hợp lệ dữ liệu đầu vào, sinh `report_id`, lưu vào DynamoDB và khởi chạy Step Functions. |
-| `PROCESSED` | Đã kiểm duyệt và xử lý hợp lệ | Rekognition `DetectModerationLabels` không phát hiện vi phạm; hệ thống gợi ý loại sự cố, gán cơ quan phụ trách (`agency_id`), cập nhật DynamoDB và gửi thông báo SNS. |
-| `REJECTED` | Bị từ chối do ảnh vi phạm chính sách | Rekognition `DetectModerationLabels` phát hiện nội dung vi phạm; ảnh được chuyển sang `quarantine/`, cập nhật trạng thái `REJECTED` vào DynamoDB và ghi nhận kết quả. |
+Cấp presigned URL để client tải ảnh trực tiếp lên S3, thường sử dụng prefix `uploads/`.
+
+**Query parameter:**
+
+```text
+content_type: string
+```
+
+**Response `200 OK`:**
+
+```json
+{
+  "upload_url": "https://example.com/presigned-url",
+  "s3_key": "uploads/R001.jpg"
+}
+```
+
+### `POST /reports`
+
+Tiếp nhận báo cáo để xử lý bất đồng bộ. API kiểm tra dữ liệu đầu vào, sinh `reportId`, lưu trạng thái ban đầu `RECEIVED` vào DynamoDB và kích hoạt quy trình xử lý.
+
+**Request body:**
+
+```json
+{
+  "description": "Nước ngập trước cổng trường",
+  "type": "flood",
+  "lat": 10.762622,
+  "lng": 106.660172,
+  "imageKey": "uploads/R001.jpg",
+  "email": "citizen@example.com"
+}
+```
+
+**Response `202 Accepted`:**
+
+```json
+{
+  "reportId": "R001",
+  "status": "RECEIVED"
+}
+```
+
+### `GET /reports/{reportId}`
+
+Tra cứu tiến trình và kết quả kiểm duyệt/định tuyến của một báo cáo cụ thể.
+
+**Response `200 OK`:** trả về item tương ứng trong bảng `Reports`, gồm `status` và các trường kết quả như `rekognitionLabels`, `suggestedType`, `confidence`, `agencyId` nếu đã có.
+
+### `GET /reports`
+
+Lấy danh sách báo cáo để hiển thị trên bản đồ. Có thể truyền `status` để lọc ở mức hợp đồng API; cơ chế truy vấn hiệu quả theo `status` có thể cần GSI ở phiên bản sau.
+
+## Mã HTTP
+
+| Mã | Ý nghĩa |
+| --- | --- |
+| `200 OK` | Lấy thông tin thành công |
+| `202 Accepted` | Đã tiếp nhận báo cáo để xử lý bất đồng bộ |
+| `400 Bad Request` | Dữ liệu đầu vào không hợp lệ |
+| `404 Not Found` | Không tìm thấy báo cáo |
+| `500 Internal Server Error` | Lỗi hệ thống |
+
+## Trạng thái xử lý
+
+| Trạng thái | Ý nghĩa |
+| --- | --- |
+| `RECEIVED` | Đã tiếp nhận báo cáo |
+| `PROCESSED` | Đã kiểm duyệt và xử lý hợp lệ |
+| `REJECTED` | Bị từ chối do ảnh vi phạm chính sách |
