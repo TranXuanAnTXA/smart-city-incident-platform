@@ -1,0 +1,311 @@
+<mxfile host="65bd71144e">
+    <diagram id="urban-incident-arch-v4" name="Kien truc Phase 1">
+        <mxGraphModel dx="3276" dy="1441" grid="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="2925" pageHeight="1450" math="0" shadow="0">
+            <root>
+                <mxCell id="0"/>
+                <mxCell id="1" parent="0"/>
+                <mxCell id="title" parent="1" style="text;html=1;align=left;verticalAlign=middle;fontSize=22;fontStyle=1;fontColor=#0F172A;" value="Kiến trúc Serverless Phase 1 — Hệ thống Báo cáo Sự cố Đô thị có Kiểm duyệt Ảnh" vertex="1">
+                    <mxGeometry height="36" width="2845" x="40" y="20" as="geometry"/>
+                </mxCell>
+                <mxCell id="subtitle" parent="1" style="text;html=1;align=left;verticalAlign=middle;fontSize=13;fontColor=#475569;" value="Citizen Urban Incident Reporting System with Image Moderation  |  AWS Learner Lab (Region: us-east-1  ·  IAM Role: LabRole  ·  Tags: Project=SmartCity-GovCitizen, Owner=&amp;lt;TenKhongDau&amp;gt;)" vertex="1">
+                    <mxGeometry height="26" width="2845" x="40" y="64" as="geometry"/>
+                </mxCell>
+                <mxCell id="legend" parent="1" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#F8FAFC;strokeColor=#CBD5E1;fontSize=12;fontColor=#1E293B;align=left;spacingLeft=18;" value="&lt;b&gt;Chú giải luồng:&lt;/b&gt; &amp;nbsp;&amp;nbsp;&lt;font color=&#39;#2563EB&#39;&gt;&lt;b&gt;━━▶&lt;/b&gt; Tiếp nhận API &amp;amp; Điều phối Step Functions&lt;/font&gt; &amp;nbsp;&amp;nbsp;|&amp;nbsp;&amp;nbsp; &lt;font color=&#39;#16A34A&#39;&gt;&lt;b&gt;━━▶&lt;/b&gt; Upload ảnh S3 &amp;amp; Nhánh hợp lệ (PROCESSED)&lt;/font&gt; &amp;nbsp;&amp;nbsp;|&amp;nbsp;&amp;nbsp; &lt;font color=&#39;#DC2626&#39;&gt;&lt;b&gt;━━▶&lt;/b&gt; Nhánh từ chối (REJECTED → quarantine/)&lt;/font&gt; &amp;nbsp;&amp;nbsp;|&amp;nbsp;&amp;nbsp; &lt;font color=&#39;#D97706&#39;&gt;&lt;b&gt;━━▶&lt;/b&gt; Tra cứu định tuyến cơ quan&lt;/font&gt; &amp;nbsp;&amp;nbsp;|&amp;nbsp;&amp;nbsp; &lt;font color=&#39;#0D9488&#39;&gt;&lt;b&gt;- - ▶&lt;/b&gt; Đọc ảnh từ S3 (Rekognition)&lt;/font&gt; &amp;nbsp;&amp;nbsp;|&amp;nbsp;&amp;nbsp; &lt;font color=&#39;#64748B&#39;&gt;&lt;b&gt;- - ▶&lt;/b&gt; Đọc DB (GET) &amp;amp; CloudWatch Logs&lt;/font&gt;" vertex="1">
+                    <mxGeometry height="46" width="2845" x="40" y="102" as="geometry"/>
+                </mxCell>
+                <mxCell id="zone_client" parent="1" style="swimlane;html=1;rounded=1;horizontal=1;startSize=36;fillColor=#E2E8F0;swimlaneFillColor=#F8FAFC;strokeColor=#64748B;strokeWidth=1.5;fontStyle=1;fontSize=12.5;fontColor=#0F172A;" value="1. NGƯỜI DÙNG &amp;amp; GIAO DIỆN WEB" vertex="1">
+                    <mxGeometry height="1235" width="300" x="40" y="175" as="geometry"/>
+                </mxCell>
+                <mxCell id="web_s3" parent="zone_client" style="rounded=1;whiteSpace=wrap;html=1;arcSize=10;fillColor=#ECFDF5;strokeColor=#16A34A;strokeWidth=1.8;fontSize=11.5;fontColor=#0F172A;spacingLeft=10;spacingRight=10;" value="&lt;b&gt;Amazon S3 Static Website&lt;/b&gt;&lt;br&gt;&lt;font color=&#39;#166534&#39; style=&#39;font-size:10.5px&#39;&gt;Web tĩnh HTML/JS (HTTPS)&lt;/font&gt;&lt;br&gt;&lt;br&gt;• Form gửi báo cáo + chọn vị trí&lt;br&gt;• Bản đồ sự cố công khai theo status" vertex="1">
+                    <mxGeometry height="125" width="260" x="20" y="65" as="geometry"/>
+                </mxCell>
+                <mxCell id="citizen" parent="zone_client" style="rounded=1;whiteSpace=wrap;html=1;arcSize=10;fillColor=#FFFFFF;strokeColor=#334155;strokeWidth=1.8;fontSize=11.5;fontColor=#0F172A;spacingLeft=10;spacingRight=10;" value="&lt;b&gt;Công dân (Trình duyệt Web)&lt;/b&gt;&lt;br&gt;&lt;br&gt;• Chọn ảnh sự cố (&lt;i&gt;ổ gà, rác, ngập&lt;/i&gt;)&lt;br&gt;• Nhập mô tả, loại sự cố &amp;amp; email&lt;br&gt;• Gắn tọa độ GPS (&lt;i&gt;lat, lng&lt;/i&gt;)&lt;br&gt;• Theo dõi trạng thái &amp;amp; bản đồ" vertex="1">
+                    <mxGeometry height="190" width="260" x="20" y="260" as="geometry"/>
+                </mxCell>
+                <mxCell id="client_note" parent="zone_client" style="rounded=1;whiteSpace=wrap;html=1;arcSize=8;fillColor=#EFF6FF;strokeColor=#93C5FD;fontSize=11;fontColor=#1E3A8A;align=left;spacingLeft=12;spacingRight=10;" value="&lt;b&gt;Cơ chế Upload &amp;amp; Bất đồng bộ:&lt;/b&gt;&lt;br&gt;&lt;br&gt;1) Xin Presigned PUT URL để tải ảnh trực tiếp lên S3 (không qua API Gateway, tránh giới hạn 10 MB).&lt;br&gt;&lt;br&gt;2) Gửi POST /reports khi ảnh đã có trên S3 → nhận ngay HTTP 202 + report_id.&lt;br&gt;&lt;br&gt;3) Client polling GET /reports/{id}." vertex="1">
+                    <mxGeometry height="235" width="260" x="20" y="535" as="geometry"/>
+                </mxCell>
+                <mxCell id="roadmap_note" parent="zone_client" style="rounded=1;whiteSpace=wrap;html=1;arcSize=8;fillColor=#FFFBEB;strokeColor=#F59E0B;fontSize=11;fontColor=#78350F;align=left;spacingLeft=12;spacingRight=10;" value="&lt;b&gt;Giới hạn Phase 1 &amp;amp; Dự phòng mở rộng:&lt;/b&gt;&lt;br&gt;&lt;br&gt;• Rekognition chưa có nhãn &lt;i&gt;pothole&lt;/i&gt; chuyên biệt → dùng rule-based để gợi ý loại.&lt;br&gt;&lt;br&gt;• Bảng Reports lưu sẵn cột cho:&lt;br&gt;  – Phase 2: incident_category (Custom Model)&lt;br&gt;  – Phase 3: ward, geohash (Hotspot)&lt;br&gt;  – Nghiên cứu: duplicate_candidate_of" vertex="1">
+                    <mxGeometry height="280" width="260" x="20" y="845" as="geometry"/>
+                </mxCell>
+                <mxCell id="aws_cloud" parent="1" style="swimlane;html=1;rounded=1;horizontal=1;startSize=38;fillColor=default;swimlaneFillColor=#FFFFFF;strokeColor=#232F3E;strokeWidth=2;fontStyle=1;fontSize=13;fontColor=#FFFFFF;" value="AWS Cloud — Region: us-east-1   |   IAM Role duy nhất: LabRole (không tạo IAM User/Role mới, không dùng VPC / EC2 / NAT Gateway)" vertex="1">
+                    <mxGeometry height="1235" width="2345" x="540" y="175" as="geometry"/>
+                </mxCell>
+                <mxCell id="zone_api" parent="aws_cloud" style="swimlane;html=1;rounded=1;horizontal=1;startSize=34;fillColor=#DBEAFE;swimlaneFillColor=#F8FAFC;strokeColor=#3B82F6;strokeWidth=1.5;fontStyle=1;fontSize=12;fontColor=#1E3A8A;" value="2. TẦNG TIẾP NHẬN &amp;amp; ĐỌC DỮ LIỆU (API GATEWAY + LAMBDA)" vertex="1">
+                    <mxGeometry height="810" width="570" x="35" y="135" as="geometry"/>
+                </mxCell>
+                <mxCell id="apigw" parent="zone_api" style="swimlane;html=1;rounded=1;horizontal=1;startSize=52;fillColor=#FCE7F3;swimlaneFillColor=#FDF2F8;strokeColor=#DB2777;strokeWidth=2;fontSize=11.5;fontColor=#0F172A;" value="&lt;b&gt;Amazon API Gateway&lt;/b&gt;&lt;br&gt;&lt;font color=&#39;#9D174D&#39; style=&#39;font-size:10.5px&#39;&gt;REST / HTTP API&lt;/font&gt;" vertex="1">
+                    <mxGeometry height="655" width="210" x="20" y="56" as="geometry"/>
+                </mxCell>
+                <mxCell id="route_upload" parent="apigw" style="rounded=1;whiteSpace=wrap;html=1;arcSize=8;fillColor=#FFFFFF;strokeColor=#F472B6;strokeWidth=1.5;fontSize=11;fontColor=#0F172A;spacingLeft=8;spacingRight=8;" value="&lt;b&gt;① GET /upload-url&lt;/b&gt;&lt;br&gt;&lt;font color=&#39;#475569&#39; style=&#39;font-size:10.5px&#39;&gt;query: content_type&lt;/font&gt;" vertex="1">
+                    <mxGeometry height="90" width="180" x="15" y="82" as="geometry"/>
+                </mxCell>
+                <mxCell id="route_reports" parent="apigw" style="rounded=1;whiteSpace=wrap;html=1;arcSize=8;fillColor=#FFFFFF;strokeColor=#F472B6;strokeWidth=1.5;fontSize=11;fontColor=#0F172A;spacingLeft=8;spacingRight=8;" value="&lt;b&gt;③ POST /reports&lt;/b&gt;&lt;br&gt;&lt;font color=&#39;#475569&#39; style=&#39;font-size:10.5px&#39;&gt;body: description, incident_type,&lt;br&gt;lat, lng, s3_key, contact_email&lt;/font&gt;&lt;br&gt;&lt;font color=&#39;#1D4ED8&#39; style=&#39;font-size:10.5px&#39;&gt;→ HTTP 202 {report_id, status}&lt;/font&gt;" vertex="1">
+                    <mxGeometry height="140" width="180" x="15" y="259" as="geometry"/>
+                </mxCell>
+                <mxCell id="route_read" parent="apigw" style="rounded=1;whiteSpace=wrap;html=1;arcSize=8;fillColor=#FFFFFF;strokeColor=#F472B6;strokeWidth=1.5;fontSize=11;fontColor=#0F172A;spacingLeft=8;spacingRight=8;" value="&lt;b&gt;⑦ GET /reports/{id}&lt;/b&gt;&lt;br&gt;&lt;b&gt;⑦ GET /reports?status=...&lt;/b&gt;&lt;br&gt;&lt;font color=&#39;#475569&#39; style=&#39;font-size:10.5px&#39;&gt;Tra cứu chi tiết &amp;amp; bản đồ&lt;/font&gt;" vertex="1">
+                    <mxGeometry height="120" width="180" x="15" y="497" as="geometry"/>
+                </mxCell>
+                <mxCell id="fn_upload_url" parent="zone_api" style="rounded=1;whiteSpace=wrap;html=1;arcSize=10;fillColor=#FFF7ED;strokeColor=#EA580C;strokeWidth=1.8;fontSize=11.5;fontColor=#0F172A;spacingLeft=10;spacingRight=10;" value="&lt;b&gt;Lambda: GetUploadUrl&lt;/b&gt;&lt;br&gt;&lt;font color=&quot;#9A3412&quot; style=&quot;font-size: 10.5px;&quot;&gt;Ký URL bằng IAM LabRole&lt;/font&gt;&lt;br&gt;• Sinh s3_key = uploads/&amp;lt;uuid&amp;gt;.jpg&lt;br&gt;• Trả upload_url (Presigned PUT)" vertex="1">
+                    <mxGeometry height="125" width="225" x="325" y="120" as="geometry"/>
+                </mxCell>
+                <mxCell id="fn_validate" parent="zone_api" style="rounded=1;whiteSpace=wrap;html=1;arcSize=10;fillColor=#FFF7ED;strokeColor=#EA580C;strokeWidth=1.8;fontSize=11.5;fontColor=#0F172A;spacingLeft=10;spacingRight=10;" value="&lt;b&gt;Lambda: ValidateAndInit&lt;/b&gt;&lt;br&gt;&lt;font color=&quot;#9A3412&quot; style=&quot;font-size: 10.5px;&quot;&gt;Entry point xử lý báo cáo&lt;/font&gt;&lt;br&gt;• Validate tọa độ, loại sự cố, s3_key&lt;br&gt;• Sinh report_id (UUID)&lt;br&gt;• Ghi DynamoDB: status=RECEIVED&lt;br&gt;• Gọi StartExecution (bất đồng bộ)" vertex="1">
+                    <mxGeometry height="180" width="225" x="325" y="295" as="geometry"/>
+                </mxCell>
+                <mxCell id="fn_read" parent="zone_api" style="rounded=1;whiteSpace=wrap;html=1;arcSize=10;fillColor=#FFF7ED;strokeColor=#EA580C;strokeWidth=1.8;fontSize=11.5;fontColor=#0F172A;spacingLeft=10;spacingRight=10;" value="&lt;b&gt;Lambda: GetReport / ListReports&lt;/b&gt;&lt;br&gt;&lt;font color=&quot;#9A3412&quot; style=&quot;font-size: 10.5px;&quot;&gt;Read-only API&lt;/font&gt;&lt;br&gt;• Đọc chi tiết REPORT#&amp;lt;id&amp;gt;&lt;br&gt;• Lọc danh sách theo status cho bản đồ" vertex="1">
+                    <mxGeometry height="155" width="225" x="325" y="535" as="geometry"/>
+                </mxCell>
+                <mxCell id="e_api_fn1" edge="1" parent="zone_api" source="route_upload" style="edgeStyle=orthogonalEdgeStyle;rounded=1;jumpStyle=arc;jumpSize=10;html=1;endArrow=block;endFill=1;strokeWidth=1.8;fontSize=10.5;labelBackgroundColor=#FFFFFF;strokeColor=#2563EB;fontColor=#1D4ED8;exitX=1;exitY=0.5;entryX=0;entryY=0.5;" target="fn_upload_url" value="url">
+                    <mxGeometry relative="1" as="geometry">
+                        <mxPoint y="-12" as="offset"/>
+                    </mxGeometry>
+                </mxCell>
+                <mxCell id="e_api_fn2" edge="1" parent="zone_api" source="route_reports" style="edgeStyle=orthogonalEdgeStyle;rounded=1;jumpStyle=arc;jumpSize=10;html=1;endArrow=block;endFill=1;strokeWidth=1.8;fontSize=10.5;labelBackgroundColor=#FFFFFF;strokeColor=#2563EB;fontColor=#1D4ED8;exitX=1;exitY=0.5;entryX=0;entryY=0.5;" target="fn_validate" value="JSON">
+                    <mxGeometry relative="1" as="geometry">
+                        <mxPoint y="-12" as="offset"/>
+                    </mxGeometry>
+                </mxCell>
+                <mxCell id="e_api_fn3" edge="1" parent="zone_api" source="route_read" style="edgeStyle=orthogonalEdgeStyle;rounded=1;jumpStyle=arc;jumpSize=10;html=1;endArrow=block;endFill=1;dashed=1;strokeWidth=1.5;fontSize=10.5;labelBackgroundColor=#FFFFFF;strokeColor=#64748B;fontColor=#475569;exitX=1;exitY=0.5;entryX=0;entryY=0.5;" target="fn_read" value="query">
+                    <mxGeometry relative="1" as="geometry">
+                        <mxPoint y="-12" as="offset"/>
+                    </mxGeometry>
+                </mxCell>
+                <mxCell id="zone_sfn" parent="aws_cloud" style="swimlane;html=1;rounded=1;horizontal=1;startSize=34;fillColor=#BE185D;swimlaneFillColor=#FFF8FA;strokeColor=#BE185D;strokeWidth=1.8;fontStyle=1;fontSize=12;fontColor=#FFFFFF;" value="3. AWS STEP FUNCTIONS — STATE MACHINE XỬ LÝ MỘT BÁO CÁO (STANDARD WORKFLOW)" vertex="1">
+                    <mxGeometry height="810" width="780" x="775" y="135" as="geometry"/>
+                </mxCell>
+                <mxCell id="st_moderate" parent="zone_sfn" style="rounded=1;whiteSpace=wrap;html=1;arcSize=10;fillColor=#FFFFFF;strokeColor=#0D9488;strokeWidth=1.8;fontSize=11.5;fontColor=#0F172A;spacingLeft=10;spacingRight=10;" value="&lt;b&gt;⑤.1 State: ModerateImage&lt;/b&gt;&lt;br&gt;&lt;font color=&quot;#0F766E&quot; style=&quot;font-size: 10.5px;&quot;&gt;Lambda + Amazon Rekognition&lt;/font&gt;&lt;br&gt;&lt;span style=&quot;color: rgb(42, 42, 42);&quot;&gt;&lt;font color=&quot;rgba(0, 0, 0, 0)&quot;&gt;Gọi &lt;/font&gt;DetectModerationLabels&lt;br&gt;&lt;/span&gt;kiểm tra ảnh tại uploads/..." vertex="1">
+                    <mxGeometry height="100" width="280" x="25" y="50" as="geometry"/>
+                </mxCell>
+                <mxCell id="st_choice" parent="zone_sfn" style="rhombus;whiteSpace=wrap;html=1;fillColor=#FEF3C7;strokeColor=#D97706;strokeWidth=1.8;fontSize=11.5;fontStyle=1;fontColor=#78350F;" value="Choice:&lt;br&gt;Ảnh vi phạm&lt;br&gt;nội dung?" vertex="1">
+                    <mxGeometry height="105" width="180" x="75" y="205" as="geometry"/>
+                </mxCell>
+                <mxCell id="st_reject" parent="zone_sfn" style="rounded=1;whiteSpace=wrap;html=1;arcSize=10;fillColor=#FEE2E2;strokeColor=#DC2626;strokeWidth=2;fontSize=11.5;fontColor=#7F1D1D;spacingLeft=10;spacingRight=10;" value="&lt;b&gt;Nhánh từ chối: Quarantine &amp;amp; Reject&lt;/b&gt;&lt;br&gt;• Di chuyển ảnh sang S3 quarantine/&lt;br&gt;• Cập nhật DynamoDB: status=REJECTED&lt;br&gt;• Gửi SNS thông báo từ chối cho công dân" vertex="1">
+                    <mxGeometry height="140" width="285" x="465" y="188" as="geometry"/>
+                </mxCell>
+                <mxCell id="st_labels" parent="zone_sfn" style="rounded=1;whiteSpace=wrap;html=1;arcSize=10;fillColor=#FFFFFF;strokeColor=#0D9488;strokeWidth=1.8;fontSize=11.5;fontColor=#0F172A;spacingLeft=10;spacingRight=10;" value="&lt;b&gt;⑤.2 State: DetectIncidentLabels&lt;/b&gt;&lt;br&gt;&lt;font color=&quot;#0F766E&quot; style=&quot;font-size: 10.5px;&quot;&gt;Lambda + Amazon Rekognition&lt;/font&gt;&lt;br&gt;Gọi DetectLabels trích xuất nhãn&lt;br&gt;(&lt;i&gt;Road, Water, Flood, Garbage...&lt;/i&gt;) + %" vertex="1">
+                    <mxGeometry height="100" width="280" x="25" y="365" as="geometry"/>
+                </mxCell>
+                <mxCell id="st_suggest" parent="zone_sfn" style="rounded=1;whiteSpace=wrap;html=1;arcSize=10;fillColor=#FFFFFF;strokeColor=#EA580C;strokeWidth=1.8;fontSize=11;fontColor=#0F172A;spacingLeft=10;spacingRight=10;" value="&lt;b&gt;⑤.3 State: SuggestIncidentType&lt;/b&gt;&lt;br&gt;&lt;font color=&quot;#9A3412&quot; style=&quot;font-size: 10.5px;&quot;&gt;Lambda Rule-based Mapping&lt;/font&gt;&lt;br&gt;Ánh xạ nhãn → suggested_type + confidence&lt;br&gt;Phase 2: incident_category=PENDING_CUSTOM_MODEL" vertex="1">
+                    <mxGeometry height="100" width="280" x="25" y="520" as="geometry"/>
+                </mxCell>
+                <mxCell id="st_route" parent="zone_sfn" style="rounded=1;whiteSpace=wrap;html=1;arcSize=10;fillColor=#DBEAFE;strokeColor=#2563EB;strokeWidth=1.8;fontSize=11.5;fontColor=#0F172A;spacingLeft=10;spacingRight=10;" value="&lt;b&gt;⑤.4 State: RouteToAgency&lt;/b&gt;&lt;br&gt;&lt;font color=&quot;#1D4ED8&quot; style=&quot;font-size: 10.5px;&quot;&gt;Lambda Định tuyến&lt;/font&gt;&lt;br&gt;Tra bảng cơ quan theo loại sự cố&lt;br&gt;→ Gán agency_id phụ trách" vertex="1">
+                    <mxGeometry height="100" width="280" x="25" y="675" as="geometry"/>
+                </mxCell>
+                <mxCell id="st_save" parent="zone_sfn" style="rounded=1;whiteSpace=wrap;html=1;arcSize=10;fillColor=#DCFCE7;strokeColor=#16A34A;strokeWidth=2;fontSize=11.5;fontColor=#14532D;spacingLeft=10;spacingRight=10;" value="&lt;b&gt;⑥ State: SaveResult &amp;amp; Notify&lt;/b&gt;&lt;br&gt;• Di chuyển ảnh sang S3 approved/&lt;br&gt;• Cập nhật DynamoDB: status=PROCESSED&lt;br&gt;• Gửi SNS tới cơ quan (agency_id) &amp;amp; công dân" vertex="1">
+                    <mxGeometry height="115" width="285" x="465" y="665" as="geometry"/>
+                </mxCell>
+                <mxCell id="e_st1_ch" edge="1" parent="zone_sfn" source="st_moderate" style="edgeStyle=orthogonalEdgeStyle;rounded=1;jumpStyle=arc;jumpSize=10;html=1;endArrow=block;endFill=1;strokeWidth=1.8;fontSize=10.5;labelBackgroundColor=#FFFFFF;strokeColor=#2563EB;fontColor=#1D4ED8;exitX=0.5;exitY=1;entryX=0.5;entryY=0;" target="st_choice" value="">
+                    <mxGeometry relative="1" as="geometry"/>
+                </mxCell>
+                <mxCell id="e_ch_rej" edge="1" parent="zone_sfn" source="st_choice" style="edgeStyle=orthogonalEdgeStyle;rounded=1;jumpStyle=arc;jumpSize=10;html=1;endArrow=block;endFill=1;strokeWidth=1.8;fontSize=10.5;labelBackgroundColor=#FFFFFF;strokeColor=#DC2626;fontColor=#991B1B;exitX=1;exitY=0.5;entryX=0;entryY=0.5;" target="st_reject" value="Có: vi phạm">
+                    <mxGeometry relative="1" as="geometry">
+                        <mxPoint y="-13" as="offset"/>
+                    </mxGeometry>
+                </mxCell>
+                <mxCell id="e_ch_lbl" edge="1" parent="zone_sfn" source="st_choice" style="edgeStyle=orthogonalEdgeStyle;rounded=1;jumpStyle=arc;jumpSize=10;html=1;endArrow=block;endFill=1;strokeWidth=1.8;fontSize=10.5;labelBackgroundColor=#FFFFFF;strokeColor=#16A34A;fontColor=#166534;exitX=0.5;exitY=1;entryX=0.5;entryY=0;" target="st_labels" value="Không: hợp lệ">
+                    <mxGeometry relative="1" as="geometry">
+                        <mxPoint x="52" as="offset"/>
+                    </mxGeometry>
+                </mxCell>
+                <mxCell id="e_lbl_sug" edge="1" parent="zone_sfn" source="st_labels" style="edgeStyle=orthogonalEdgeStyle;rounded=1;jumpStyle=arc;jumpSize=10;html=1;endArrow=block;endFill=1;strokeWidth=1.8;fontSize=10.5;labelBackgroundColor=#FFFFFF;strokeColor=#16A34A;fontColor=#166534;exitX=0.5;exitY=1;entryX=0.5;entryY=0;" target="st_suggest" value="nhãn + %">
+                    <mxGeometry relative="1" as="geometry">
+                        <mxPoint x="42" as="offset"/>
+                    </mxGeometry>
+                </mxCell>
+                <mxCell id="e_sug_rte" edge="1" parent="zone_sfn" source="st_suggest" style="edgeStyle=orthogonalEdgeStyle;rounded=1;jumpStyle=arc;jumpSize=10;html=1;endArrow=block;endFill=1;strokeWidth=1.8;fontSize=10.5;labelBackgroundColor=#FFFFFF;strokeColor=#2563EB;fontColor=#1D4ED8;exitX=0.5;exitY=1;entryX=0.5;entryY=0;" target="st_route" value="suggested_type">
+                    <mxGeometry relative="1" as="geometry">
+                        <mxPoint x="56" as="offset"/>
+                    </mxGeometry>
+                </mxCell>
+                <mxCell id="e_rte_sav" edge="1" parent="zone_sfn" source="st_route" style="edgeStyle=orthogonalEdgeStyle;rounded=1;jumpStyle=arc;jumpSize=10;html=1;endArrow=block;endFill=1;strokeWidth=1.8;fontSize=10.5;labelBackgroundColor=#FFFFFF;strokeColor=#16A34A;fontColor=#166534;exitX=1;exitY=0.65;entryX=0;entryY=0.65;" target="st_save" value="agency_id">
+                    <mxGeometry relative="1" as="geometry">
+                        <mxPoint y="-13" as="offset"/>
+                    </mxGeometry>
+                </mxCell>
+                <mxCell id="zone_data" parent="aws_cloud" style="swimlane;html=1;rounded=1;horizontal=1;startSize=34;fillColor=#DCFCE7;swimlaneFillColor=#F8FAFC;strokeColor=#16A34A;strokeWidth=1.5;fontStyle=1;fontSize=12;fontColor=#14532D;" value="4. LƯU TRỮ, ĐỊNH TUYẾN &amp;amp; THÔNG BÁO" vertex="1">
+                    <mxGeometry height="810" width="440" x="1875" y="135" as="geometry"/>
+                </mxCell>
+                <mxCell id="s3_images" parent="zone_data" style="rounded=1;whiteSpace=wrap;html=1;arcSize=10;fillColor=#F0FDF4;strokeColor=#16A34A;strokeWidth=2;fontSize=11.5;fontColor=#0F172A;align=left;spacingLeft=14;spacingRight=10;" value="&lt;b&gt;Amazon S3: smartcity-incident-images-[AccountID]&lt;/b&gt;&lt;br&gt;• uploads/ — Ảnh gốc do công dân tải lên&lt;br&gt;• approved/ — Ảnh hợp lệ sau kiểm duyệt&lt;br&gt;• quarantine/ — Ảnh vi phạm bị cách ly&lt;br&gt;Bảo mật: Block Pu&lt;font color=&quot;#166534&quot; style=&quot;font-size: 10.5px;&quot;&gt;blic Access (4/4) + Mã hóa SSE-S3&lt;/font&gt;" vertex="1">
+                    <mxGeometry height="145" width="400" x="20" y="50" as="geometry"/>
+                </mxCell>
+                <mxCell id="ddb_reports" parent="zone_data" style="rounded=1;whiteSpace=wrap;html=1;arcSize=10;fillColor=#EFF6FF;strokeColor=#2563EB;strokeWidth=2;fontSize=11.5;fontColor=#0F172A;align=left;spacingLeft=14;spacingRight=10;" value="&lt;b&gt;Amazon DynamoDB: Bảng Reports&lt;/b&gt; &lt;font color=&quot;#1D4ED8&quot; style=&quot;font-size: 10.5px;&quot;&gt;(On-Demand)&lt;/font&gt;&lt;br&gt;• Khóa: PK = REPORT#&amp;lt;report_id&amp;gt; | SK = METADATA&lt;br&gt;• Trạng thái: RECEIVED → PROCESSED | REJECTED&lt;br&gt;• Trường chính: created_at, user_type, description, s3_key&lt;br&gt;• Vị trí &amp;amp; AI: location {lat, lng, ward, geohash}, rekognition_labels,&lt;br&gt;  suggested_type, confidence, agency_id&lt;br&gt;• Chỗ cắm Phase 2/NC: incident_category, duplicate_candidate_of" vertex="1">
+                    <mxGeometry height="190" width="400" x="20" y="245" as="geometry"/>
+                </mxCell>
+                <mxCell id="agency_map" parent="zone_data" style="rounded=1;whiteSpace=wrap;html=1;arcSize=10;fillColor=#FEF3C7;strokeColor=#D97706;strokeWidth=2;fontSize=11.5;fontColor=#0F172A;align=left;spacingLeft=14;spacingRight=10;" value="&lt;b&gt;Bảng ánh xạ Cơ quan (Routing Table)&lt;/b&gt;&lt;br&gt;• pothole / road → agency_road (Phòng/Sở GTCC)&lt;br&gt;• waste / trash → agency_waste (Công ty Môi trường Đô thị)&lt;br&gt;• flood → agency_flood (Công ty Thoát nước Đô thị)" vertex="1">
+                    <mxGeometry height="125" width="400" x="20" y="485" as="geometry"/>
+                </mxCell>
+                <mxCell id="sns_notify" parent="zone_data" style="rounded=1;whiteSpace=wrap;html=1;arcSize=10;fillColor=#FDF2F8;strokeColor=#DB2777;strokeWidth=2;fontSize=11.5;fontColor=#0F172A;align=left;spacingLeft=14;spacingRight=10;" value="&lt;b&gt;Amazon SNS: Topic incident-notifications&lt;/b&gt;&lt;br&gt;• 3 nhánh/subscription theo cơ quan phụ trách (Email)&lt;br&gt;• 1 nhánh thông báo kết quả kiểm duyệt cho công dân&lt;br&gt;&lt;font color=&#39;#9D174D&#39; style=&#39;font-size:10.5px&#39;&gt;Subscription trạng thái Confirmed trên Learner Lab&lt;/font&gt;" vertex="1">
+                    <mxGeometry height="120" width="400" x="20" y="660" as="geometry"/>
+                </mxCell>
+                <mxCell id="cw" parent="aws_cloud" style="rounded=1;whiteSpace=wrap;html=1;arcSize=8;fillColor=#F1F5F9;strokeColor=#475569;strokeWidth=1.8;fontSize=12;fontColor=#0F172A;" value="&lt;b&gt;Amazon CloudWatch — Giám sát &amp;amp; Gỡ lỗi tập trung&lt;/b&gt;&lt;br&gt;&lt;font style=&#39;font-size:11px&#39;&gt;Thu thập Logs &amp;amp; Metrics thời gian thực từ: &lt;b&gt;API Gateway&lt;/b&gt; (4xx/5xx, latency)  ·  &lt;b&gt;Lambda Functions&lt;/b&gt; (error, duration)  ·  &lt;b&gt;Step Functions&lt;/b&gt; (execution history, failure)&lt;/font&gt;" vertex="1">
+                    <mxGeometry height="90" width="1520" x="35" y="1120" as="geometry"/>
+                </mxCell>
+                <mxCell id="lab_rules" parent="aws_cloud" style="rounded=1;whiteSpace=wrap;html=1;arcSize=8;fillColor=#FFF7ED;strokeColor=#EA580C;strokeWidth=1.5;fontSize=11;fontColor=#7C2D12;align=left;spacingLeft=14;spacingRight=10;" value="&lt;b&gt;Quy chuẩn vận hành AWS Learner Lab:&lt;/b&gt;&lt;br&gt;• Region cố định: us-east-1  |  IAM Role duy nhất: LabRole&lt;br&gt;• Tag bắt buộc: Project=SmartCity-GovCitizen, Owner&lt;br&gt;• Chi phí gần 0: 100% Serverless (không EC2 / NAT Gateway / Custom Labels)" vertex="1">
+                    <mxGeometry height="90" width="710" x="1605" y="1120" as="geometry"/>
+                </mxCell>
+                <mxCell id="e_val_sfn" edge="1" parent="aws_cloud" source="fn_validate" style="edgeStyle=orthogonalEdgeStyle;rounded=1;jumpStyle=arc;jumpSize=10;html=1;endArrow=block;endFill=1;strokeWidth=1.8;fontSize=10.5;labelBackgroundColor=#FFFFFF;strokeColor=#2563EB;fontColor=#1D4ED8;exitX=1;exitY=0.32;entryX=0;entryY=0.5;" target="st_moderate" value="④ StartExecution">
+                    <mxGeometry relative="1" x="-0.15" as="geometry">
+                        <mxPoint y="-12" as="offset"/>
+                        <Array as="points">
+                            <mxPoint x="690" y="488"/>
+                            <mxPoint x="690" y="235"/>
+                        </Array>
+                    </mxGeometry>
+                </mxCell>
+                <mxCell id="e_val_ddb" edge="1" parent="aws_cloud" source="fn_validate" style="edgeStyle=orthogonalEdgeStyle;rounded=1;jumpStyle=arc;jumpSize=10;html=1;endArrow=block;endFill=1;strokeWidth=1.8;fontSize=10.5;labelBackgroundColor=#FFFFFF;strokeColor=#2563EB;fontColor=#1D4ED8;exitX=1;exitY=0.72;entryX=0;entryY=0.72;" target="ddb_reports" value="③b PutItem (status = RECEIVED)">
+                    <mxGeometry relative="1" x="0.12" as="geometry">
+                        <mxPoint y="-13" as="offset"/>
+                        <Array as="points">
+                            <mxPoint x="725" y="560"/>
+                            <mxPoint x="725" y="1000"/>
+                            <mxPoint x="1809" y="1000"/>
+                            <mxPoint x="1809" y="517"/>
+                        </Array>
+                    </mxGeometry>
+                </mxCell>
+                <mxCell id="e_ddb_read" edge="1" parent="aws_cloud" source="ddb_reports" style="edgeStyle=orthogonalEdgeStyle;rounded=1;jumpStyle=arc;jumpSize=10;html=1;endArrow=block;endFill=1;dashed=1;strokeWidth=1.5;fontSize=10.5;labelBackgroundColor=#FFFFFF;strokeColor=#64748B;fontColor=#475569;exitX=0;exitY=0.90;entryX=1;entryY=0.5;" target="fn_read" value="⑦ Query / Scan bảng Reports theo report_id hoặc status">
+                    <mxGeometry relative="1" x="-0.1808" y="-10" as="geometry">
+                        <mxPoint as="offset"/>
+                        <Array as="points">
+                            <mxPoint x="1841" y="551"/>
+                            <mxPoint x="1841" y="1055"/>
+                            <mxPoint x="650" y="1055"/>
+                            <mxPoint x="650" y="748"/>
+                        </Array>
+                    </mxGeometry>
+                </mxCell>
+                <mxCell id="e_s3_mod" edge="1" parent="aws_cloud" source="s3_images" style="edgeStyle=orthogonalEdgeStyle;rounded=1;jumpStyle=arc;jumpSize=10;html=1;endArrow=block;endFill=1;dashed=1;strokeWidth=1.6;fontSize=10.5;labelBackgroundColor=#FFFFFF;strokeColor=#0D9488;fontColor=#0F766E;exitX=0;exitY=0.30;entryX=1;entryY=0.43;" target="st_moderate" value="đọc ảnh uploads/">
+                    <mxGeometry relative="1" x="-0.32" as="geometry">
+                        <mxPoint y="-12" as="offset"/>
+                    </mxGeometry>
+                </mxCell>
+                <mxCell id="e_rej_s3" edge="1" parent="aws_cloud" source="st_reject" style="edgeStyle=orthogonalEdgeStyle;rounded=1;jumpStyle=arc;jumpSize=10;html=1;endArrow=block;endFill=1;strokeWidth=1.8;fontSize=10.5;labelBackgroundColor=#FFFFFF;strokeColor=#DC2626;fontColor=#991B1B;exitX=1;exitY=0.18;entryX=0;entryY=0.72;" target="s3_images" value="quarantine/">
+                    <mxGeometry relative="1" x="0.65" as="geometry">
+                        <mxPoint y="-12" as="offset"/>
+                        <Array as="points">
+                            <mxPoint x="1585" y="348"/>
+                            <mxPoint x="1585" y="289"/>
+                        </Array>
+                    </mxGeometry>
+                </mxCell>
+                <mxCell id="e_s3_lbl" edge="1" parent="aws_cloud" source="s3_images" style="edgeStyle=orthogonalEdgeStyle;rounded=1;jumpStyle=arc;jumpSize=10;html=1;endArrow=block;endFill=1;dashed=1;strokeWidth=1.6;fontSize=10.5;labelBackgroundColor=#FFFFFF;strokeColor=#0D9488;fontColor=#0F766E;exitX=0;exitY=0.52;entryX=1;entryY=0.5;" target="st_labels" value="đọc ảnh">
+                    <mxGeometry relative="1" x="0.62" as="geometry">
+                        <mxPoint y="-12" as="offset"/>
+                        <Array as="points">
+                            <mxPoint x="1649" y="260"/>
+                            <mxPoint x="1649" y="550"/>
+                        </Array>
+                    </mxGeometry>
+                </mxCell>
+                <mxCell id="e_rej_ddb" edge="1" parent="aws_cloud" source="st_reject" style="edgeStyle=orthogonalEdgeStyle;rounded=1;jumpStyle=arc;jumpSize=10;html=1;endArrow=block;endFill=1;strokeWidth=1.8;fontSize=10.5;labelBackgroundColor=#FFFFFF;strokeColor=#DC2626;fontColor=#991B1B;exitX=1;exitY=0.52;entryX=0;entryY=0.16;" target="ddb_reports" value="status = REJECTED">
+                    <mxGeometry relative="1" x="0.5" as="geometry">
+                        <mxPoint y="-12" as="offset"/>
+                        <Array as="points">
+                            <mxPoint x="1681" y="396"/>
+                            <mxPoint x="1681" y="410"/>
+                        </Array>
+                    </mxGeometry>
+                </mxCell>
+                <mxCell id="e_sav_s3" edge="1" parent="aws_cloud" source="st_save" style="edgeStyle=orthogonalEdgeStyle;rounded=1;jumpStyle=arc;jumpSize=10;html=1;endArrow=block;endFill=1;strokeWidth=1.8;fontSize=10.5;labelBackgroundColor=#FFFFFF;strokeColor=#16A34A;fontColor=#166534;exitX=1;exitY=0.20;entryX=0;entryY=0.92;" target="s3_images" value="approved/">
+                    <mxGeometry relative="1" x="-0.18" as="geometry">
+                        <mxPoint y="-12" as="offset"/>
+                        <Array as="points">
+                            <mxPoint x="1713" y="823"/>
+                            <mxPoint x="1713" y="318"/>
+                        </Array>
+                    </mxGeometry>
+                </mxCell>
+                <mxCell id="e_sav_ddb" edge="1" parent="aws_cloud" source="st_save" style="edgeStyle=orthogonalEdgeStyle;rounded=1;jumpStyle=arc;jumpSize=10;html=1;endArrow=block;endFill=1;strokeWidth=1.8;fontSize=10.5;labelBackgroundColor=#FFFFFF;strokeColor=#16A34A;fontColor=#166534;exitX=1;exitY=0.50;entryX=0;entryY=0.48;" target="ddb_reports" value="status = PROCESSED">
+                    <mxGeometry relative="1" x="0.78" as="geometry">
+                        <mxPoint y="-12" as="offset"/>
+                        <Array as="points">
+                            <mxPoint x="1745" y="858"/>
+                            <mxPoint x="1745" y="471"/>
+                        </Array>
+                    </mxGeometry>
+                </mxCell>
+                <mxCell id="e_rej_sns" edge="1" parent="aws_cloud" source="st_reject" style="edgeStyle=orthogonalEdgeStyle;rounded=1;jumpStyle=arc;jumpSize=10;html=1;endArrow=block;endFill=1;strokeWidth=1.8;fontSize=10.5;labelBackgroundColor=#FFFFFF;strokeColor=#DC2626;fontColor=#991B1B;exitX=1;exitY=0.82;entryX=0;entryY=0.25;" target="sns_notify" value="thông báo từ chối">
+                    <mxGeometry relative="1" x="-0.78" as="geometry">
+                        <mxPoint y="-12" as="offset"/>
+                        <Array as="points">
+                            <mxPoint x="1777" y="438"/>
+                            <mxPoint x="1777" y="825"/>
+                        </Array>
+                    </mxGeometry>
+                </mxCell>
+                <mxCell id="e_rte_ag" edge="1" parent="aws_cloud" source="st_route" style="edgeStyle=orthogonalEdgeStyle;rounded=1;jumpStyle=arc;jumpSize=10;html=1;endArrow=block;endFill=1;strokeWidth=1.8;fontSize=10.5;labelBackgroundColor=#FFFFFF;strokeColor=#D97706;fontColor=#92400E;exitX=1;exitY=0.25;entryX=0;entryY=0.52;" target="agency_map" value="tra bảng → agency_id">
+                    <mxGeometry relative="1" x="-0.08" as="geometry">
+                        <mxPoint y="-12" as="offset"/>
+                        <Array as="points">
+                            <mxPoint x="1160" y="835"/>
+                            <mxPoint x="1160" y="685"/>
+                        </Array>
+                    </mxGeometry>
+                </mxCell>
+                <mxCell id="e_sav_sns" edge="1" parent="aws_cloud" source="st_save" style="edgeStyle=orthogonalEdgeStyle;rounded=1;jumpStyle=arc;jumpSize=10;html=1;endArrow=block;endFill=1;strokeWidth=1.8;fontSize=10.5;labelBackgroundColor=#FFFFFF;strokeColor=#16A34A;fontColor=#166534;exitX=1;exitY=0.80;entryX=0;entryY=0.82;" target="sns_notify" value="gửi cơ quan &amp;amp; công dân">
+                    <mxGeometry relative="1" x="-0.25" as="geometry">
+                        <mxPoint y="14" as="offset"/>
+                    </mxGeometry>
+                </mxCell>
+                <mxCell id="e_cw_api" edge="1" parent="aws_cloud" source="zone_api" style="edgeStyle=orthogonalEdgeStyle;rounded=1;jumpStyle=arc;jumpSize=10;html=1;endArrow=block;endFill=1;dashed=1;strokeWidth=1.5;fontSize=10.5;labelBackgroundColor=#FFFFFF;strokeColor=#64748B;fontColor=#475569;exitX=0.22;exitY=1;entryX=0.08;entryY=0;" target="cw" value="API &amp;amp; Lambda logs/metrics">
+                    <mxGeometry relative="1" as="geometry">
+                        <mxPoint x="92" as="offset"/>
+                        <Array as="points">
+                            <mxPoint x="160" y="945"/>
+                            <mxPoint x="160" y="1120"/>
+                        </Array>
+                    </mxGeometry>
+                </mxCell>
+                <mxCell id="e_cw_sfn" edge="1" parent="aws_cloud" source="zone_sfn" style="edgeStyle=orthogonalEdgeStyle;rounded=1;jumpStyle=arc;jumpSize=10;html=1;endArrow=block;endFill=1;dashed=1;strokeWidth=1.5;fontSize=10.5;labelBackgroundColor=#FFFFFF;strokeColor=#64748B;fontColor=#475569;exitX=0.28;exitY=1;entryX=0.63;entryY=0;" target="cw" value="Step Functions logs">
+                    <mxGeometry relative="1" x="0.58" as="geometry">
+                        <mxPoint x="68" as="offset"/>
+                        <Array as="points">
+                            <mxPoint x="993" y="945"/>
+                            <mxPoint x="993" y="1120"/>
+                        </Array>
+                    </mxGeometry>
+                </mxCell>
+                <mxCell id="e_web_citizen" edge="1" parent="1" source="web_s3" style="edgeStyle=orthogonalEdgeStyle;rounded=1;jumpStyle=arc;jumpSize=10;html=1;endArrow=block;endFill=1;strokeWidth=1.8;fontSize=10.5;labelBackgroundColor=#FFFFFF;strokeColor=#16A34A;fontColor=#166534;exitX=0.5;exitY=1;entryX=0.5;entryY=0;" target="citizen" value="tải form + bản đồ">
+                    <mxGeometry relative="1" as="geometry"/>
+                </mxCell>
+                <mxCell id="e_c_s3_upload" edge="1" parent="1" source="citizen" style="edgeStyle=orthogonalEdgeStyle;rounded=1;jumpStyle=arc;jumpSize=10;html=1;endArrow=block;endFill=1;strokeWidth=1.8;fontSize=11;labelBackgroundColor=#FFFFFF;strokeColor=#16A34A;fontColor=#166534;exitX=1;exitY=0.12;entryX=0.5;entryY=0;" target="s3_images" value="② PUT ảnh trực tiếp bằng Presigned URL (→ prefix uploads/)">
+                    <mxGeometry relative="1" x="0.05" as="geometry">
+                        <mxPoint y="-12" as="offset"/>
+                        <Array as="points">
+                            <mxPoint x="390" y="458"/>
+                            <mxPoint x="390" y="260"/>
+                            <mxPoint x="2635" y="260"/>
+                        </Array>
+                    </mxGeometry>
+                </mxCell>
+                <mxCell id="e_c_api1" edge="1" parent="1" source="citizen" style="edgeStyle=orthogonalEdgeStyle;rounded=1;jumpStyle=arc;jumpSize=10;html=1;endArrow=block;endFill=1;strokeWidth=1.8;fontSize=10.5;labelBackgroundColor=#FFFFFF;strokeColor=#2563EB;fontColor=#1D4ED8;exitX=1;exitY=0.35;entryX=0;entryY=0.5;" target="route_upload" value="① GET /upload-url">
+                    <mxGeometry relative="1" x="-0.28" as="geometry">
+                        <mxPoint y="-13" as="offset"/>
+                        <Array as="points">
+                            <mxPoint x="435" y="502"/>
+                            <mxPoint x="435" y="493"/>
+                        </Array>
+                    </mxGeometry>
+                </mxCell>
+                <mxCell id="e_c_api2" edge="1" parent="1" source="citizen" style="edgeStyle=orthogonalEdgeStyle;rounded=1;jumpStyle=arc;jumpSize=10;html=1;endArrow=block;endFill=1;strokeWidth=1.8;fontSize=10.5;labelBackgroundColor=#FFFFFF;strokeColor=#2563EB;fontColor=#1D4ED8;exitX=1;exitY=0.60;entryX=0;entryY=0.5;" target="route_reports" value="③ POST /reports">
+                    <mxGeometry relative="1" x="-0.38" as="geometry">
+                        <mxPoint y="-13" as="offset"/>
+                        <Array as="points">
+                            <mxPoint x="475" y="549"/>
+                            <mxPoint x="475" y="695"/>
+                        </Array>
+                    </mxGeometry>
+                </mxCell>
+                <mxCell id="e_c_api3" edge="1" parent="1" source="citizen" style="edgeStyle=orthogonalEdgeStyle;rounded=1;jumpStyle=arc;jumpSize=10;html=1;endArrow=block;endFill=1;dashed=1;strokeWidth=1.5;fontSize=10.5;labelBackgroundColor=#FFFFFF;strokeColor=#64748B;fontColor=#475569;exitX=1;exitY=0.85;entryX=0;entryY=0.5;" target="route_read" value="⑦ GET /reports">
+                    <mxGeometry relative="1" x="0.15" as="geometry">
+                        <mxPoint x="-32" as="offset"/>
+                        <Array as="points">
+                            <mxPoint x="515" y="597"/>
+                            <mxPoint x="515" y="923"/>
+                        </Array>
+                    </mxGeometry>
+                </mxCell>
+            </root>
+        </mxGraphModel>
+    </diagram>
+</mxfile>
