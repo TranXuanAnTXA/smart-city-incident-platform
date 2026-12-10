@@ -1,0 +1,8 @@
+rekognition_label,incident_type,priority,note
+Road,road_hazard,medium,
+Waste,trash,medium,
+Water,flood,high,
+Tar,road_hazard,medium,
+Garbage,trash,medium,
+Trash,trash,medium,
+Flood,flood,high,
