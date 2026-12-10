@@ -1,0 +1,9 @@
+.aws/
+*.pem
+.env
+credentials*
+__pycache__/
+node_modules/
+.aws-sam/
+*.zip
+.DS_Store
