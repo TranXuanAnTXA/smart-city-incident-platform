@@ -6,8 +6,8 @@ Hệ thống cho phép công dân gửi báo cáo sự cố đô thị kèm ản
 
 ## Thông tin chung
 
-- **Tác giả:** [Họ tên]
-- **Tag AWS bắt buộc:** `Project = SmartCity-GovCitizen`, `Owner = [TenKhongDau]`
+- **Tác giả:** Trần Xuân An - MSSV: 24110153
+- **Tag AWS bắt buộc:** `Project = SmartCity-GovCitizen`, `Owner = [TranXuanAn]`
 - **Region:** `us-east-1`
 - **IAM Role:** `LabRole` (không tạo IAM user hay role mới)
 
