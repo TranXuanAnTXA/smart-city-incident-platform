@@ -27,7 +27,7 @@ Hệ thống cho phép công dân gửi báo cáo sự cố đô thị kèm ản
 
 ![Kiến trúc Phase 1](docs/architecture.png)
 
-File `docs/architecture.drawio` là bản nguồn có thể chỉnh sửa; `docs/architecture.png` dùng để xem nhanh trong repository.
+File `docs/architecture.drawio` là bản nguồn chi tiết có thể chỉnh sửa; `docs/architecture.png` dùng để xem nhanh và sơ lược trong repository.
 
 ## Trạng thái
 
