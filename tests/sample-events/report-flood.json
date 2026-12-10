@@ -1,0 +1,8 @@
+{
+  "description": "Nước ngập trước cổng trường",
+  "type": "flood",
+  "lat": 10.762622,
+  "lng": 106.660172,
+  "imageKey": "uploads/R001.jpg",
+  "email": "citizen@example.com"
+}
