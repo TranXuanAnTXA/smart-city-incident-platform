@@ -21,26 +21,36 @@ Các hình dưới đây được thu thập từ quá trình triển khai và k
 | Hình 13 | `week2-13-presigned-put-test2.png` | Upload ảnh mẫu `control-01.jpg` bằng presigned URL nhận từ API Gateway (`StatusCode 200`) |
 | Hình 14 | `week2-14-s3-uploads-verified.png` | Danh sách 2 object đã upload thành công trong thư mục `uploads/` trên S3 |
 
+## Công việc 2 – Thử nghiệm Rekognition và lập bảng ánh xạ
+
+| Hình | File | Nội dung |
+| --- | --- | --- |
+| Hình 15 | `week2-20-aws-cli-identity-check.png` | Kiểm tra `aws sts get-caller-identity`, xác nhận Account `891376926827` và ARN phiên Learner Lab; access key không hiển thị |
+| Hình 16 | `week2-15-sample-image-verification.png` | Kiểm tra bộ 24 ảnh mẫu gồm `pothole`, `trash`, `flood` và `control`; cả bốn nhóm ảnh bắt buộc đều tồn tại |
+| Hình 17 | `week2-16-s3-rekognition-upload-list.png` | Danh sách 24 ảnh mẫu đã được tải lên prefix `week2-rekognition/` trên bucket S3 |
+| Hình 18 | `week2-17-rekognition-batch-commands.png` | Lệnh chạy batch `DetectLabels` và `DetectModerationLabels` cho từng ảnh, lưu kết quả JSON |
+| Hình 19 | `week2-18-rekognition-output-files.png` | Các file JSON kết quả Rekognition được tạo trong `tmp/rekognition-week2/` |
+| Hình 20 | `week2-19-rekognition-label-summary.png` | Bảng tổng hợp label và confidence thực tế từ kết quả `DetectLabels` |
+
 ## Công việc 3 – Validate init và POST /reports
 
 | Hình | File | Nội dung |
 | --- | --- | --- |
-| Hình 15 | `work3-01-dynamodb-reports-table.png` | Bảng DynamoDB `Reports` ở trạng thái `Active`, khóa `PK`/`SK`, chế độ On-demand |
-| Hình 16 | `work3-02-lambda-functions-list.png` | Danh sách các Lambda function trong account tại thời điểm chụp |
-| Hình 17 | `work3-03-lambda-validate-init-code.png` | Mã nguồn Lambda `SmartCity-ValidateInit` trong Lambda Console |
-| Hình 18 | `work3-04-lambda-validate-init-environment.png` | Biến môi trường `REPORTS_TABLE=Reports` và `CORS_ALLOW_ORIGIN` |
-| Hình 19 | `work3-05-lambda-validate-init-test-success.png` | Lambda test thành công, trả `Report accepted`, `reportId`, `RECEIVED`, `createdAt` và `imageKey` |
-| Hình 20 | `work3-06-dynamodb-report-received.png` | Item DynamoDB có `PK`, `SK`, tọa độ, email, `imageKey` và thời gian tạo |
-| Hình 21 | `work3-07-post-reports-response.png` | Kết quả gọi API `POST /reports` trả về report đã được tiếp nhận |
-| Hình 22 | `work3-08-post-reports-request.png` | Lệnh PowerShell gọi endpoint `POST /reports` với JSON report hợp lệ |
-| Hình 23 | `work3-09-cloudwatch-validate-init-logs.png` | CloudWatch log group `/aws/lambda/SmartCity-ValidateInit` |
-| Hình 24 | `work3-10-post-reports-validation-errors.png` | Sáu trường hợp validation lỗi của `POST /reports` đều trả HTTP 400: thiếu trường, sai kiểu tọa độ, tọa độ ngoài phạm vi, email sai và body rỗng |
+| Hình 21 | `work3-01-dynamodb-reports-table.png` | Bảng DynamoDB `Reports` ở trạng thái `Active`, khóa `PK`/`SK`, chế độ On-demand |
+| Hình 22 | `work3-02-lambda-functions-list.png` | Danh sách các Lambda function trong account tại thời điểm chụp |
+| Hình 23 | `work3-03-lambda-validate-init-code.png` | Mã nguồn Lambda `SmartCity-ValidateInit` trong Lambda Console |
+| Hình 24 | `work3-04-lambda-validate-init-environment.png` | Biến môi trường `REPORTS_TABLE=Reports` và `CORS_ALLOW_ORIGIN` |
+| Hình 25 | `work3-05-lambda-validate-init-test-success.png` | Lambda test thành công, trả `Report accepted`, `reportId`, `RECEIVED`, `createdAt` và `imageKey` |
+| Hình 26 | `work3-06-dynamodb-report-received.png` | Item DynamoDB có `PK`, `SK`, tọa độ, email, `imageKey` và thời gian tạo |
+| Hình 27 | `work3-07-post-reports-response.png` | Kết quả gọi API `POST /reports` trả về report đã được tiếp nhận |
+| Hình 28 | `work3-08-post-reports-request.png` | Lệnh PowerShell gọi endpoint `POST /reports` với JSON report hợp lệ |
+| Hình 29 | `work3-09-cloudwatch-validate-init-logs.png` | CloudWatch log group `/aws/lambda/SmartCity-ValidateInit` |
+| Hình 30 | `work3-10-post-reports-validation-errors.png` | Sáu trường hợp validation lỗi của `POST /reports` đều trả HTTP 400: thiếu trường, sai kiểu tọa độ, tọa độ ngoài phạm vi, email sai và body rỗng |
 
 ## Minh chứng còn thiếu
 
 Hiện chưa có ảnh evidence Tuần 2 cho các phần sau:
 
-- Công việc 2: kết quả `DetectModerationLabels`, `DetectLabels`, label, confidence và nhận xét trên ảnh thật.
 - Công việc 3: đã có ảnh tổng hợp sáu request lỗi; nếu cần đối chiếu chi tiết từng request, có thể tách thành các ảnh riêng.
 - Công việc 4: kết quả `moderate_image`, `classify_incident` và trạng thái `REJECTED` hoặc loại sự cố được gợi ý.
 - Công việc 5: SNS subscription `Confirmed`, Step Functions execution và CloudWatch log của workflow.
