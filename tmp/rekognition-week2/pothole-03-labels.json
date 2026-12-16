@@ -1,0 +1,77 @@
+{
+    "Labels": [
+        {
+            "Name": "Water",
+            "Confidence": 99.79362487792969,
+            "Instances": [],
+            "Parents": [],
+            "Aliases": [],
+            "Categories": [
+                {
+                    "Name": "Nature and Outdoors"
+                }
+            ]
+        },
+        {
+            "Name": "Puddle",
+            "Confidence": 96.86994934082031,
+            "Instances": [],
+            "Parents": [
+                {
+                    "Name": "Water"
+                }
+            ],
+            "Aliases": [],
+            "Categories": [
+                {
+                    "Name": "Nature and Outdoors"
+                }
+            ]
+        },
+        {
+            "Name": "Tar",
+            "Confidence": 57.15970230102539,
+            "Instances": [],
+            "Parents": [],
+            "Aliases": [],
+            "Categories": [
+                {
+                    "Name": "Materials"
+                }
+            ]
+        },
+        {
+            "Name": "Road",
+            "Confidence": 54.09678268432617,
+            "Instances": [],
+            "Parents": [],
+            "Aliases": [],
+            "Categories": [
+                {
+                    "Name": "Transport and Logistics"
+                }
+            ]
+        },
+        {
+            "Name": "Tarmac",
+            "Confidence": 53.51051712036133,
+            "Instances": [],
+            "Parents": [
+                {
+                    "Name": "Road"
+                }
+            ],
+            "Aliases": [
+                {
+                    "Name": "Asphalt"
+                }
+            ],
+            "Categories": [
+                {
+                    "Name": "Transport and Logistics"
+                }
+            ]
+        }
+    ],
+    "LabelModelVersion": "3.0"
+}

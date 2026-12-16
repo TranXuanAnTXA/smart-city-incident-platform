@@ -1,0 +1,131 @@
+{
+    "Labels": [
+        {
+            "Name": "Water",
+            "Confidence": 99.77177429199219,
+            "Instances": [],
+            "Parents": [],
+            "Aliases": [],
+            "Categories": [
+                {
+                    "Name": "Nature and Outdoors"
+                }
+            ]
+        },
+        {
+            "Name": "Flood",
+            "Confidence": 98.4645767211914,
+            "Instances": [],
+            "Parents": [
+                {
+                    "Name": "Water"
+                }
+            ],
+            "Aliases": [],
+            "Categories": [
+                {
+                    "Name": "Nature and Outdoors"
+                }
+            ]
+        },
+        {
+            "Name": "Car",
+            "Confidence": 87.02742767333984,
+            "Instances": [
+                {
+                    "BoundingBox": {
+                        "Width": 0.02967976965010166,
+                        "Height": 0.026716385036706924,
+                        "Left": 0.4636757969856262,
+                        "Top": 0.34707027673721313
+                    },
+                    "Confidence": 87.02742767333984
+                },
+                {
+                    "BoundingBox": {
+                        "Width": 0.017941080033779144,
+                        "Height": 0.027094192802906036,
+                        "Left": 0.4475086033344269,
+                        "Top": 0.3437337577342987
+                    },
+                    "Confidence": 69.63107299804688
+                }
+            ],
+            "Parents": [
+                {
+                    "Name": "Transportation"
+                },
+                {
+                    "Name": "Vehicle"
+                }
+            ],
+            "Aliases": [
+                {
+                    "Name": "Automobile"
+                }
+            ],
+            "Categories": [
+                {
+                    "Name": "Vehicles and Automotive"
+                }
+            ]
+        },
+        {
+            "Name": "Transportation",
+            "Confidence": 87.02742767333984,
+            "Instances": [],
+            "Parents": [],
+            "Aliases": [],
+            "Categories": [
+                {
+                    "Name": "Vehicles and Automotive"
+                }
+            ]
+        },
+        {
+            "Name": "Vehicle",
+            "Confidence": 87.02742767333984,
+            "Instances": [],
+            "Parents": [
+                {
+                    "Name": "Transportation"
+                }
+            ],
+            "Aliases": [],
+            "Categories": [
+                {
+                    "Name": "Vehicles and Automotive"
+                }
+            ]
+        },
+        {
+            "Name": "Home Damage",
+            "Confidence": 61.19144058227539,
+            "Instances": [],
+            "Parents": [],
+            "Aliases": [],
+            "Categories": [
+                {
+                    "Name": "Damage Detection"
+                }
+            ]
+        },
+        {
+            "Name": "Building Flooding",
+            "Confidence": 53.24638366699219,
+            "Instances": [],
+            "Parents": [
+                {
+                    "Name": "Home Damage"
+                }
+            ],
+            "Aliases": [],
+            "Categories": [
+                {
+                    "Name": "Damage Detection"
+                }
+            ]
+        }
+    ],
+    "LabelModelVersion": "3.0"
+}

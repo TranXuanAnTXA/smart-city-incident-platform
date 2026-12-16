@@ -1,0 +1,45 @@
+{
+    "Labels": [
+        {
+            "Name": "Water",
+            "Confidence": 99.98748016357422,
+            "Instances": [],
+            "Parents": [],
+            "Aliases": [],
+            "Categories": [
+                {
+                    "Name": "Nature and Outdoors"
+                }
+            ]
+        },
+        {
+            "Name": "Puddle",
+            "Confidence": 99.95150756835938,
+            "Instances": [],
+            "Parents": [
+                {
+                    "Name": "Water"
+                }
+            ],
+            "Aliases": [],
+            "Categories": [
+                {
+                    "Name": "Nature and Outdoors"
+                }
+            ]
+        },
+        {
+            "Name": "Tar",
+            "Confidence": 50.35469055175781,
+            "Instances": [],
+            "Parents": [],
+            "Aliases": [],
+            "Categories": [
+                {
+                    "Name": "Materials"
+                }
+            ]
+        }
+    ],
+    "LabelModelVersion": "3.0"
+}

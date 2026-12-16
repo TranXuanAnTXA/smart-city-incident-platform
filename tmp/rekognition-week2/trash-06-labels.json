@@ -1,0 +1,207 @@
+{
+    "Labels": [
+        {
+            "Name": "Garbage",
+            "Confidence": 99.75630950927734,
+            "Instances": [],
+            "Parents": [],
+            "Aliases": [],
+            "Categories": [
+                {
+                    "Name": "Home and Indoors"
+                }
+            ]
+        },
+        {
+            "Name": "Car",
+            "Confidence": 87.78121948242188,
+            "Instances": [
+                {
+                    "BoundingBox": {
+                        "Width": 0.14082106947898865,
+                        "Height": 0.0640745759010315,
+                        "Left": 0.7117288708686829,
+                        "Top": 0.06906075775623322
+                    },
+                    "Confidence": 87.78121948242188
+                },
+                {
+                    "BoundingBox": {
+                        "Width": 0.11815688759088516,
+                        "Height": 0.07167118042707443,
+                        "Left": 0.8804765343666077,
+                        "Top": 0.06568434834480286
+                    },
+                    "Confidence": 86.48941040039062
+                }
+            ],
+            "Parents": [
+                {
+                    "Name": "Transportation"
+                },
+                {
+                    "Name": "Vehicle"
+                }
+            ],
+            "Aliases": [
+                {
+                    "Name": "Automobile"
+                }
+            ],
+            "Categories": [
+                {
+                    "Name": "Vehicles and Automotive"
+                }
+            ]
+        },
+        {
+            "Name": "Transportation",
+            "Confidence": 87.78121948242188,
+            "Instances": [],
+            "Parents": [],
+            "Aliases": [],
+            "Categories": [
+                {
+                    "Name": "Vehicles and Automotive"
+                }
+            ]
+        },
+        {
+            "Name": "Vehicle",
+            "Confidence": 87.78121948242188,
+            "Instances": [],
+            "Parents": [
+                {
+                    "Name": "Transportation"
+                }
+            ],
+            "Aliases": [],
+            "Categories": [
+                {
+                    "Name": "Vehicles and Automotive"
+                }
+            ]
+        },
+        {
+            "Name": "Accessories",
+            "Confidence": 83.50397491455078,
+            "Instances": [],
+            "Parents": [],
+            "Aliases": [
+                {
+                    "Name": "Accessory"
+                }
+            ],
+            "Categories": [
+                {
+                    "Name": "Apparel and Accessories"
+                }
+            ]
+        },
+        {
+            "Name": "Bag",
+            "Confidence": 83.50397491455078,
+            "Instances": [],
+            "Parents": [],
+            "Aliases": [],
+            "Categories": [
+                {
+                    "Name": "Apparel and Accessories"
+                }
+            ]
+        },
+        {
+            "Name": "Handbag",
+            "Confidence": 83.50397491455078,
+            "Instances": [
+                {
+                    "BoundingBox": {
+                        "Width": 0.10415008664131165,
+                        "Height": 0.0943521112203598,
+                        "Left": 0.7943594455718994,
+                        "Top": 0.7338981628417969
+                    },
+                    "Confidence": 83.50397491455078
+                },
+                {
+                    "BoundingBox": {
+                        "Width": 0.11177100986242294,
+                        "Height": 0.11409240961074829,
+                        "Left": 0.334194540977478,
+                        "Top": 0.8171572089195251
+                    },
+                    "Confidence": 54.36557388305664
+                }
+            ],
+            "Parents": [
+                {
+                    "Name": "Accessories"
+                },
+                {
+                    "Name": "Bag"
+                }
+            ],
+            "Aliases": [],
+            "Categories": [
+                {
+                    "Name": "Apparel and Accessories"
+                }
+            ]
+        },
+        {
+            "Name": "Trash",
+            "Confidence": 56.820709228515625,
+            "Instances": [],
+            "Parents": [
+                {
+                    "Name": "Garbage"
+                }
+            ],
+            "Aliases": [],
+            "Categories": [
+                {
+                    "Name": "Home and Indoors"
+                }
+            ]
+        },
+        {
+            "Name": "Box",
+            "Confidence": 56.661624908447266,
+            "Instances": [
+                {
+                    "BoundingBox": {
+                        "Width": 0.19694626331329346,
+                        "Height": 0.1255880743265152,
+                        "Left": 4.467964026844129e-05,
+                        "Top": 0.8740027546882629
+                    },
+                    "Confidence": 56.661624908447266
+                }
+            ],
+            "Parents": [],
+            "Aliases": [],
+            "Categories": [
+                {
+                    "Name": "Apparel and Accessories"
+                }
+            ]
+        },
+        {
+            "Name": "Landfill",
+            "Confidence": 51.859710693359375,
+            "Instances": [],
+            "Parents": [
+                {
+                    "Name": "Garbage"
+                }
+            ],
+            "Aliases": [],
+            "Categories": [
+                {
+                    "Name": "Buildings and Architecture"
+                }
+            ]
+        }
+    ],
+    "LabelModelVersion": "3.0"
+}

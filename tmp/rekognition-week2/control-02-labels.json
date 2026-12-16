@@ -1,0 +1,193 @@
+{
+    "Labels": [
+        {
+            "Name": "Road",
+            "Confidence": 100.0,
+            "Instances": [],
+            "Parents": [],
+            "Aliases": [],
+            "Categories": [
+                {
+                    "Name": "Transport and Logistics"
+                }
+            ]
+        },
+        {
+            "Name": "Freeway",
+            "Confidence": 99.99998474121094,
+            "Instances": [],
+            "Parents": [
+                {
+                    "Name": "Road"
+                }
+            ],
+            "Aliases": [],
+            "Categories": [
+                {
+                    "Name": "Transport and Logistics"
+                }
+            ]
+        },
+        {
+            "Name": "Highway",
+            "Confidence": 99.99996185302734,
+            "Instances": [],
+            "Parents": [
+                {
+                    "Name": "Freeway"
+                },
+                {
+                    "Name": "Road"
+                }
+            ],
+            "Aliases": [],
+            "Categories": [
+                {
+                    "Name": "Transport and Logistics"
+                }
+            ]
+        },
+        {
+            "Name": "Tarmac",
+            "Confidence": 99.99972534179688,
+            "Instances": [],
+            "Parents": [
+                {
+                    "Name": "Road"
+                }
+            ],
+            "Aliases": [
+                {
+                    "Name": "Asphalt"
+                }
+            ],
+            "Categories": [
+                {
+                    "Name": "Transport and Logistics"
+                }
+            ]
+        },
+        {
+            "Name": "Outdoors",
+            "Confidence": 66.46504211425781,
+            "Instances": [],
+            "Parents": [],
+            "Aliases": [],
+            "Categories": [
+                {
+                    "Name": "Nature and Outdoors"
+                }
+            ]
+        },
+        {
+            "Name": "Car",
+            "Confidence": 64.18441009521484,
+            "Instances": [
+                {
+                    "BoundingBox": {
+                        "Width": 0.010919108055531979,
+                        "Height": 0.010284362360835075,
+                        "Left": 0.4947279393672943,
+                        "Top": 0.5732526779174805
+                    },
+                    "Confidence": 64.18441009521484
+                }
+            ],
+            "Parents": [
+                {
+                    "Name": "Transportation"
+                },
+                {
+                    "Name": "Vehicle"
+                }
+            ],
+            "Aliases": [
+                {
+                    "Name": "Automobile"
+                }
+            ],
+            "Categories": [
+                {
+                    "Name": "Vehicles and Automotive"
+                }
+            ]
+        },
+        {
+            "Name": "Tree",
+            "Confidence": 55.69222640991211,
+            "Instances": [],
+            "Parents": [
+                {
+                    "Name": "Plant"
+                }
+            ],
+            "Aliases": [],
+            "Categories": [
+                {
+                    "Name": "Nature and Outdoors"
+                }
+            ]
+        },
+        {
+            "Name": "City",
+            "Confidence": 55.399818420410156,
+            "Instances": [],
+            "Parents": [],
+            "Aliases": [
+                {
+                    "Name": "Town"
+                }
+            ],
+            "Categories": [
+                {
+                    "Name": "Buildings and Architecture"
+                }
+            ]
+        },
+        {
+            "Name": "Street",
+            "Confidence": 55.399818420410156,
+            "Instances": [],
+            "Parents": [
+                {
+                    "Name": "City"
+                },
+                {
+                    "Name": "Road"
+                },
+                {
+                    "Name": "Urban"
+                }
+            ],
+            "Aliases": [],
+            "Categories": [
+                {
+                    "Name": "Buildings and Architecture"
+                }
+            ]
+        },
+        {
+            "Name": "Horizon",
+            "Confidence": 52.039222717285156,
+            "Instances": [],
+            "Parents": [
+                {
+                    "Name": "Nature"
+                },
+                {
+                    "Name": "Outdoors"
+                },
+                {
+                    "Name": "Sky"
+                }
+            ],
+            "Aliases": [],
+            "Categories": [
+                {
+                    "Name": "Nature and Outdoors"
+                }
+            ]
+        }
+    ],
+    "LabelModelVersion": "3.0"
+}

@@ -1,0 +1,388 @@
+{
+    "Labels": [
+        {
+            "Name": "Flood",
+            "Confidence": 99.92402648925781,
+            "Instances": [],
+            "Parents": [
+                {
+                    "Name": "Water"
+                }
+            ],
+            "Aliases": [],
+            "Categories": [
+                {
+                    "Name": "Nature and Outdoors"
+                }
+            ]
+        },
+        {
+            "Name": "Water",
+            "Confidence": 99.92402648925781,
+            "Instances": [],
+            "Parents": [],
+            "Aliases": [],
+            "Categories": [
+                {
+                    "Name": "Nature and Outdoors"
+                }
+            ]
+        },
+        {
+            "Name": "Car",
+            "Confidence": 99.75199127197266,
+            "Instances": [
+                {
+                    "BoundingBox": {
+                        "Width": 0.4868125021457672,
+                        "Height": 0.2367079108953476,
+                        "Left": 0.3277994394302368,
+                        "Top": 0.38174566626548767
+                    },
+                    "Confidence": 99.75199127197266
+                },
+                {
+                    "BoundingBox": {
+                        "Width": 0.08801059424877167,
+                        "Height": 0.051386263221502304,
+                        "Left": 0.8064641356468201,
+                        "Top": 0.3910658657550812
+                    },
+                    "Confidence": 99.04647827148438
+                },
+                {
+                    "BoundingBox": {
+                        "Width": 0.12243054062128067,
+                        "Height": 0.07902806252241135,
+                        "Left": 0.06503307819366455,
+                        "Top": 0.3345986306667328
+                    },
+                    "Confidence": 98.03083038330078
+                },
+                {
+                    "BoundingBox": {
+                        "Width": 0.10343288630247116,
+                        "Height": 0.06310524046421051,
+                        "Left": 0.35697072744369507,
+                        "Top": 0.3529922068119049
+                    },
+                    "Confidence": 97.89913940429688
+                },
+                {
+                    "BoundingBox": {
+                        "Width": 0.07418637722730637,
+                        "Height": 0.049039386212825775,
+                        "Left": 0.17481490969657898,
+                        "Top": 0.3430449366569519
+                    },
+                    "Confidence": 97.32014465332031
+                },
+                {
+                    "BoundingBox": {
+                        "Width": 0.04770166054368019,
+                        "Height": 0.03944147005677223,
+                        "Left": 0.9497922658920288,
+                        "Top": 0.4015986919403076
+                    },
+                    "Confidence": 96.89019012451172
+                },
+                {
+                    "BoundingBox": {
+                        "Width": 0.0964224636554718,
+                        "Height": 0.051813509315252304,
+                        "Left": 0.24507319927215576,
+                        "Top": 0.35161858797073364
+                    },
+                    "Confidence": 96.7850112915039
+                },
+                {
+                    "BoundingBox": {
+                        "Width": 0.06922021508216858,
+                        "Height": 0.04887763783335686,
+                        "Left": 0.8846307396888733,
+                        "Top": 0.39229270815849304
+                    },
+                    "Confidence": 96.33900451660156
+                },
+                {
+                    "BoundingBox": {
+                        "Width": 0.0110928975045681,
+                        "Height": 0.031887371093034744,
+                        "Left": 0.00011383357923477888,
+                        "Top": 0.333929181098938
+                    },
+                    "Confidence": 82.76431274414062
+                },
+                {
+                    "BoundingBox": {
+                        "Width": 0.010682226158678532,
+                        "Height": 0.04038789123296738,
+                        "Left": 0.989317774772644,
+                        "Top": 0.3993994891643524
+                    },
+                    "Confidence": 82.11511993408203
+                },
+                {
+                    "BoundingBox": {
+                        "Width": 0.09697370231151581,
+                        "Height": 0.07153092324733734,
+                        "Left": 0.02061060257256031,
+                        "Top": 0.30081769824028015
+                    },
+                    "Confidence": 78.48539733886719
+                },
+                {
+                    "BoundingBox": {
+                        "Width": 0.0277370847761631,
+                        "Height": 0.02335270121693611,
+                        "Left": 0.007029032334685326,
+                        "Top": 0.2884118854999542
+                    },
+                    "Confidence": 61.84877014160156
+                }
+            ],
+            "Parents": [
+                {
+                    "Name": "Transportation"
+                },
+                {
+                    "Name": "Vehicle"
+                }
+            ],
+            "Aliases": [
+                {
+                    "Name": "Automobile"
+                }
+            ],
+            "Categories": [
+                {
+                    "Name": "Vehicles and Automotive"
+                }
+            ]
+        },
+        {
+            "Name": "Traffic Light",
+            "Confidence": 97.19073486328125,
+            "Instances": [
+                {
+                    "BoundingBox": {
+                        "Width": 0.01642514578998089,
+                        "Height": 0.049875739961862564,
+                        "Left": 0.42704981565475464,
+                        "Top": 0.10016223043203354
+                    },
+                    "Confidence": 97.19073486328125
+                }
+            ],
+            "Parents": [
+                {
+                    "Name": "Light"
+                }
+            ],
+            "Aliases": [],
+            "Categories": [
+                {
+                    "Name": "Transport and Logistics"
+                }
+            ]
+        },
+        {
+            "Name": "Person",
+            "Confidence": 96.70864868164062,
+            "Instances": [
+                {
+                    "BoundingBox": {
+                        "Width": 0.027388770133256912,
+                        "Height": 0.09373290836811066,
+                        "Left": 0.35989126563072205,
+                        "Top": 0.3331950902938843
+                    },
+                    "Confidence": 96.70864868164062
+                },
+                {
+                    "BoundingBox": {
+                        "Width": 0.015480517409741879,
+                        "Height": 0.038427408784627914,
+                        "Left": 0.501625657081604,
+                        "Top": 0.35628122091293335
+                    },
+                    "Confidence": 95.88451385498047
+                },
+                {
+                    "BoundingBox": {
+                        "Width": 0.009616772644221783,
+                        "Height": 0.015228645876049995,
+                        "Left": 0.27449724078178406,
+                        "Top": 0.3381657898426056
+                    },
+                    "Confidence": 87.02962493896484
+                },
+                {
+                    "BoundingBox": {
+                        "Width": 0.012216503731906414,
+                        "Height": 0.010350716300308704,
+                        "Left": 0.9064351320266724,
+                        "Top": 0.38324174284935
+                    },
+                    "Confidence": 62.421630859375
+                }
+            ],
+            "Parents": [],
+            "Aliases": [
+                {
+                    "Name": "Human"
+                }
+            ],
+            "Categories": [
+                {
+                    "Name": "Person Description"
+                }
+            ]
+        },
+        {
+            "Name": "Building",
+            "Confidence": 92.49649810791016,
+            "Instances": [
+                {
+                    "BoundingBox": {
+                        "Width": 1.0,
+                        "Height": 0.41676750779151917,
+                        "Left": 0.0,
+                        "Top": 0.005954589694738388
+                    },
+                    "Confidence": 92.49649810791016
+                }
+            ],
+            "Parents": [
+                {
+                    "Name": "Architecture"
+                }
+            ],
+            "Aliases": [],
+            "Categories": [
+                {
+                    "Name": "Buildings and Architecture"
+                }
+            ]
+        },
+        {
+            "Name": "Shoe",
+            "Confidence": 92.47565460205078,
+            "Instances": [
+                {
+                    "BoundingBox": {
+                        "Width": 0.009338500909507275,
+                        "Height": 0.0076017905957996845,
+                        "Left": 0.376756489276886,
+                        "Top": 0.4187600612640381
+                    },
+                    "Confidence": 92.47565460205078
+                },
+                {
+                    "BoundingBox": {
+                        "Width": 0.008892773650586605,
+                        "Height": 0.008319791406393051,
+                        "Left": 0.3646918833255768,
+                        "Top": 0.4193049371242523
+                    },
+                    "Confidence": 66.5521469116211
+                }
+            ],
+            "Parents": [
+                {
+                    "Name": "Clothing"
+                },
+                {
+                    "Name": "Footwear"
+                }
+            ],
+            "Aliases": [],
+            "Categories": [
+                {
+                    "Name": "Apparel and Accessories"
+                }
+            ]
+        },
+        {
+            "Name": "City",
+            "Confidence": 84.1530532836914,
+            "Instances": [],
+            "Parents": [],
+            "Aliases": [
+                {
+                    "Name": "Town"
+                }
+            ],
+            "Categories": [
+                {
+                    "Name": "Buildings and Architecture"
+                }
+            ]
+        },
+        {
+            "Name": "Handbag",
+            "Confidence": 73.5460433959961,
+            "Instances": [
+                {
+                    "BoundingBox": {
+                        "Width": 0.02331811562180519,
+                        "Height": 0.033896420150995255,
+                        "Left": 0.36155423521995544,
+                        "Top": 0.377169132232666
+                    },
+                    "Confidence": 73.5460433959961
+                }
+            ],
+            "Parents": [
+                {
+                    "Name": "Accessories"
+                },
+                {
+                    "Name": "Bag"
+                }
+            ],
+            "Aliases": [],
+            "Categories": [
+                {
+                    "Name": "Apparel and Accessories"
+                }
+            ]
+        },
+        {
+            "Name": "Wheel",
+            "Confidence": 69.33756256103516,
+            "Instances": [
+                {
+                    "BoundingBox": {
+                        "Width": 0.01662270538508892,
+                        "Height": 0.02604156918823719,
+                        "Left": 0.4057653844356537,
+                        "Top": 0.3887793719768524
+                    },
+                    "Confidence": 69.33756256103516
+                },
+                {
+                    "BoundingBox": {
+                        "Width": 0.013701611198484898,
+                        "Height": 0.019612271338701248,
+                        "Left": 0.2465856969356537,
+                        "Top": 0.3774222731590271
+                    },
+                    "Confidence": 63.81806564331055
+                }
+            ],
+            "Parents": [
+                {
+                    "Name": "Machine"
+                }
+            ],
+            "Aliases": [],
+            "Categories": [
+                {
+                    "Name": "Vehicles and Automotive"
+                }
+            ]
+        }
+    ],
+    "LabelModelVersion": "3.0"
+}

@@ -1,0 +1,257 @@
+{
+    "Labels": [
+        {
+            "Name": "Water",
+            "Confidence": 99.96067810058594,
+            "Instances": [],
+            "Parents": [],
+            "Aliases": [],
+            "Categories": [
+                {
+                    "Name": "Nature and Outdoors"
+                }
+            ]
+        },
+        {
+            "Name": "Puddle",
+            "Confidence": 98.97271728515625,
+            "Instances": [],
+            "Parents": [
+                {
+                    "Name": "Water"
+                }
+            ],
+            "Aliases": [],
+            "Categories": [
+                {
+                    "Name": "Nature and Outdoors"
+                }
+            ]
+        },
+        {
+            "Name": "Car",
+            "Confidence": 97.51441955566406,
+            "Instances": [
+                {
+                    "BoundingBox": {
+                        "Width": 0.08749336004257202,
+                        "Height": 0.050564736127853394,
+                        "Left": 0.28186964988708496,
+                        "Top": 0.019487155601382256
+                    },
+                    "Confidence": 97.51441955566406
+                },
+                {
+                    "BoundingBox": {
+                        "Width": 0.04069310426712036,
+                        "Height": 0.037929683923721313,
+                        "Left": 0.15134106576442719,
+                        "Top": 0.008164376951754093
+                    },
+                    "Confidence": 96.33079528808594
+                },
+                {
+                    "BoundingBox": {
+                        "Width": 0.05353185161948204,
+                        "Height": 0.0673942044377327,
+                        "Left": 0.0,
+                        "Top": 0.0013765239855274558
+                    },
+                    "Confidence": 95.75055694580078
+                },
+                {
+                    "BoundingBox": {
+                        "Width": 0.09485506266355515,
+                        "Height": 0.04973353445529938,
+                        "Left": 0.0645240992307663,
+                        "Top": 0.005807838402688503
+                    },
+                    "Confidence": 95.49317932128906
+                },
+                {
+                    "BoundingBox": {
+                        "Width": 0.03882787004113197,
+                        "Height": 0.022799428552389145,
+                        "Left": 0.2621884047985077,
+                        "Top": 0.005868942476809025
+                    },
+                    "Confidence": 93.45375061035156
+                },
+                {
+                    "BoundingBox": {
+                        "Width": 0.051456350833177567,
+                        "Height": 0.027368852868676186,
+                        "Left": 0.2163993865251541,
+                        "Top": 0.00538474228233099
+                    },
+                    "Confidence": 93.12054443359375
+                },
+                {
+                    "BoundingBox": {
+                        "Width": 0.07013875246047974,
+                        "Height": 0.04796798527240753,
+                        "Left": 0.321836918592453,
+                        "Top": 0.010139280930161476
+                    },
+                    "Confidence": 91.55397033691406
+                }
+            ],
+            "Parents": [
+                {
+                    "Name": "Transportation"
+                },
+                {
+                    "Name": "Vehicle"
+                }
+            ],
+            "Aliases": [
+                {
+                    "Name": "Automobile"
+                }
+            ],
+            "Categories": [
+                {
+                    "Name": "Vehicles and Automotive"
+                }
+            ]
+        },
+        {
+            "Name": "City",
+            "Confidence": 84.82014465332031,
+            "Instances": [],
+            "Parents": [],
+            "Aliases": [
+                {
+                    "Name": "Town"
+                }
+            ],
+            "Categories": [
+                {
+                    "Name": "Buildings and Architecture"
+                }
+            ]
+        },
+        {
+            "Name": "Wheel",
+            "Confidence": 63.39693069458008,
+            "Instances": [
+                {
+                    "BoundingBox": {
+                        "Width": 0.015967674553394318,
+                        "Height": 0.015549477189779282,
+                        "Left": 0.17596378922462463,
+                        "Top": 0.030292510986328125
+                    },
+                    "Confidence": 63.39693069458008
+                },
+                {
+                    "BoundingBox": {
+                        "Width": 0.011339263990521431,
+                        "Height": 0.011901109479367733,
+                        "Left": 0.2577703893184662,
+                        "Top": 0.020458895713090897
+                    },
+                    "Confidence": 62.453948974609375
+                }
+            ],
+            "Parents": [
+                {
+                    "Name": "Machine"
+                }
+            ],
+            "Aliases": [],
+            "Categories": [
+                {
+                    "Name": "Vehicles and Automotive"
+                }
+            ]
+        },
+        {
+            "Name": "Road",
+            "Confidence": 56.18168258666992,
+            "Instances": [],
+            "Parents": [],
+            "Aliases": [],
+            "Categories": [
+                {
+                    "Name": "Transport and Logistics"
+                }
+            ]
+        },
+        {
+            "Name": "Street",
+            "Confidence": 56.18168258666992,
+            "Instances": [],
+            "Parents": [
+                {
+                    "Name": "City"
+                },
+                {
+                    "Name": "Road"
+                },
+                {
+                    "Name": "Urban"
+                }
+            ],
+            "Aliases": [],
+            "Categories": [
+                {
+                    "Name": "Buildings and Architecture"
+                }
+            ]
+        },
+        {
+            "Name": "Urban",
+            "Confidence": 56.18168258666992,
+            "Instances": [],
+            "Parents": [],
+            "Aliases": [],
+            "Categories": [
+                {
+                    "Name": "Colors and Visual Composition"
+                }
+            ]
+        },
+        {
+            "Name": "Tarmac",
+            "Confidence": 52.98570251464844,
+            "Instances": [],
+            "Parents": [
+                {
+                    "Name": "Road"
+                }
+            ],
+            "Aliases": [
+                {
+                    "Name": "Asphalt"
+                }
+            ],
+            "Categories": [
+                {
+                    "Name": "Transport and Logistics"
+                }
+            ]
+        },
+        {
+            "Name": "Sidewalk",
+            "Confidence": 52.91109085083008,
+            "Instances": [],
+            "Parents": [
+                {
+                    "Name": "Path"
+                }
+            ],
+            "Aliases": [
+                {
+                    "Name": "Pavement"
+                }
+            ],
+            "Categories": [
+                {
+                    "Name": "Buildings and Architecture"
+                }
+            ]
+        }
+    ],
+    "LabelModelVersion": "3.0"
+}

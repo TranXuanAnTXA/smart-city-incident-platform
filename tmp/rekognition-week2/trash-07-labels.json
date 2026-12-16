@@ -1,0 +1,226 @@
+{
+    "Labels": [
+        {
+            "Name": "Flood",
+            "Confidence": 100.0,
+            "Instances": [],
+            "Parents": [
+                {
+                    "Name": "Water"
+                }
+            ],
+            "Aliases": [],
+            "Categories": [
+                {
+                    "Name": "Nature and Outdoors"
+                }
+            ]
+        },
+        {
+            "Name": "Water",
+            "Confidence": 100.0,
+            "Instances": [],
+            "Parents": [],
+            "Aliases": [],
+            "Categories": [
+                {
+                    "Name": "Nature and Outdoors"
+                }
+            ]
+        },
+        {
+            "Name": "Outdoors",
+            "Confidence": 99.91365051269531,
+            "Instances": [],
+            "Parents": [],
+            "Aliases": [],
+            "Categories": [
+                {
+                    "Name": "Nature and Outdoors"
+                }
+            ]
+        },
+        {
+            "Name": "Shelter",
+            "Confidence": 99.91365051269531,
+            "Instances": [],
+            "Parents": [
+                {
+                    "Name": "Architecture"
+                },
+                {
+                    "Name": "Building"
+                },
+                {
+                    "Name": "Outdoors"
+                }
+            ],
+            "Aliases": [],
+            "Categories": [
+                {
+                    "Name": "Buildings and Architecture"
+                }
+            ]
+        },
+        {
+            "Name": "Car",
+            "Confidence": 99.73611450195312,
+            "Instances": [
+                {
+                    "BoundingBox": {
+                        "Width": 0.39623430371284485,
+                        "Height": 0.20331963896751404,
+                        "Left": 0.2782028615474701,
+                        "Top": 0.5240803956985474
+                    },
+                    "Confidence": 99.73611450195312
+                },
+                {
+                    "BoundingBox": {
+                        "Width": 0.010548627004027367,
+                        "Height": 0.012974618002772331,
+                        "Left": 0.2785625159740448,
+                        "Top": 0.4121737480163574
+                    },
+                    "Confidence": 63.67927169799805
+                }
+            ],
+            "Parents": [
+                {
+                    "Name": "Transportation"
+                },
+                {
+                    "Name": "Vehicle"
+                }
+            ],
+            "Aliases": [
+                {
+                    "Name": "Automobile"
+                }
+            ],
+            "Categories": [
+                {
+                    "Name": "Vehicles and Automotive"
+                }
+            ]
+        },
+        {
+            "Name": "Person",
+            "Confidence": 84.91966247558594,
+            "Instances": [
+                {
+                    "BoundingBox": {
+                        "Width": 0.003747244132682681,
+                        "Height": 0.01500544510781765,
+                        "Left": 0.28694605827331543,
+                        "Top": 0.4256649911403656
+                    },
+                    "Confidence": 84.91966247558594
+                },
+                {
+                    "BoundingBox": {
+                        "Width": 0.009854735806584358,
+                        "Height": 0.03718199580907822,
+                        "Left": 0.08508090674877167,
+                        "Top": 0.3911229968070984
+                    },
+                    "Confidence": 77.271728515625
+                }
+            ],
+            "Parents": [],
+            "Aliases": [
+                {
+                    "Name": "Human"
+                }
+            ],
+            "Categories": [
+                {
+                    "Name": "Person Description"
+                }
+            ]
+        },
+        {
+            "Name": "Nature",
+            "Confidence": 57.01392364501953,
+            "Instances": [],
+            "Parents": [
+                {
+                    "Name": "Outdoors"
+                }
+            ],
+            "Aliases": [],
+            "Categories": [
+                {
+                    "Name": "Nature and Outdoors"
+                }
+            ]
+        },
+        {
+            "Name": "Countryside",
+            "Confidence": 55.612857818603516,
+            "Instances": [],
+            "Parents": [
+                {
+                    "Name": "Nature"
+                },
+                {
+                    "Name": "Outdoors"
+                }
+            ],
+            "Aliases": [],
+            "Categories": [
+                {
+                    "Name": "Nature and Outdoors"
+                }
+            ]
+        },
+        {
+            "Name": "Hut",
+            "Confidence": 55.612857818603516,
+            "Instances": [],
+            "Parents": [
+                {
+                    "Name": "Architecture"
+                },
+                {
+                    "Name": "Building"
+                },
+                {
+                    "Name": "Countryside"
+                },
+                {
+                    "Name": "Nature"
+                },
+                {
+                    "Name": "Outdoors"
+                },
+                {
+                    "Name": "Rural"
+                }
+            ],
+            "Aliases": [],
+            "Categories": [
+                {
+                    "Name": "Buildings and Architecture"
+                }
+            ]
+        },
+        {
+            "Name": "Wheel",
+            "Confidence": 54.41145324707031,
+            "Instances": [],
+            "Parents": [
+                {
+                    "Name": "Machine"
+                }
+            ],
+            "Aliases": [],
+            "Categories": [
+                {
+                    "Name": "Vehicles and Automotive"
+                }
+            ]
+        }
+    ],
+    "LabelModelVersion": "3.0"
+}

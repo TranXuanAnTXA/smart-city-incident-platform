@@ -1,0 +1,183 @@
+{
+    "Labels": [
+        {
+            "Name": "City",
+            "Confidence": 99.99159240722656,
+            "Instances": [],
+            "Parents": [],
+            "Aliases": [
+                {
+                    "Name": "Town"
+                }
+            ],
+            "Categories": [
+                {
+                    "Name": "Buildings and Architecture"
+                }
+            ]
+        },
+        {
+            "Name": "Road",
+            "Confidence": 99.99159240722656,
+            "Instances": [],
+            "Parents": [],
+            "Aliases": [],
+            "Categories": [
+                {
+                    "Name": "Transport and Logistics"
+                }
+            ]
+        },
+        {
+            "Name": "Street",
+            "Confidence": 99.99159240722656,
+            "Instances": [],
+            "Parents": [
+                {
+                    "Name": "City"
+                },
+                {
+                    "Name": "Road"
+                },
+                {
+                    "Name": "Urban"
+                }
+            ],
+            "Aliases": [],
+            "Categories": [
+                {
+                    "Name": "Buildings and Architecture"
+                }
+            ]
+        },
+        {
+            "Name": "Urban",
+            "Confidence": 99.99159240722656,
+            "Instances": [],
+            "Parents": [],
+            "Aliases": [],
+            "Categories": [
+                {
+                    "Name": "Colors and Visual Composition"
+                }
+            ]
+        },
+        {
+            "Name": "Neighborhood",
+            "Confidence": 99.7165298461914,
+            "Instances": [],
+            "Parents": [],
+            "Aliases": [],
+            "Categories": [
+                {
+                    "Name": "Buildings and Architecture"
+                }
+            ]
+        },
+        {
+            "Name": "Building",
+            "Confidence": 98.93575286865234,
+            "Instances": [
+                {
+                    "BoundingBox": {
+                        "Width": 0.4135914444923401,
+                        "Height": 0.8301703333854675,
+                        "Left": 0.5864085555076599,
+                        "Top": 0.0
+                    },
+                    "Confidence": 98.93575286865234
+                },
+                {
+                    "BoundingBox": {
+                        "Width": 0.4556892514228821,
+                        "Height": 0.7594590187072754,
+                        "Left": 0.0025867517106235027,
+                        "Top": 0.002826080424711108
+                    },
+                    "Confidence": 53.07818603515625
+                }
+            ],
+            "Parents": [
+                {
+                    "Name": "Architecture"
+                }
+            ],
+            "Aliases": [],
+            "Categories": [
+                {
+                    "Name": "Buildings and Architecture"
+                }
+            ]
+        },
+        {
+            "Name": "Brick",
+            "Confidence": 96.16860961914062,
+            "Instances": [],
+            "Parents": [],
+            "Aliases": [],
+            "Categories": [
+                {
+                    "Name": "Materials"
+                }
+            ]
+        },
+        {
+            "Name": "Alley",
+            "Confidence": 83.25773620605469,
+            "Instances": [],
+            "Parents": [
+                {
+                    "Name": "City"
+                },
+                {
+                    "Name": "Road"
+                },
+                {
+                    "Name": "Street"
+                },
+                {
+                    "Name": "Urban"
+                }
+            ],
+            "Aliases": [
+                {
+                    "Name": "Alleyway"
+                }
+            ],
+            "Categories": [
+                {
+                    "Name": "Buildings and Architecture"
+                }
+            ]
+        },
+        {
+            "Name": "Garbage",
+            "Confidence": 79.62226867675781,
+            "Instances": [],
+            "Parents": [],
+            "Aliases": [],
+            "Categories": [
+                {
+                    "Name": "Home and Indoors"
+                }
+            ]
+        },
+        {
+            "Name": "Trash",
+            "Confidence": 76.32386016845703,
+            "Instances": [],
+            "Parents": [
+                {
+                    "Name": "Garbage"
+                }
+            ],
+            "Aliases": [],
+            "Categories": [
+                {
+                    "Name": "Home and Indoors"
+                }
+            ]
+        }
+    ],
+    "LabelModelVersion": "3.0"
+}

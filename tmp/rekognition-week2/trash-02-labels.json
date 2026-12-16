@@ -1,0 +1,102 @@
+{
+    "Labels": [
+        {
+            "Name": "Garbage",
+            "Confidence": 91.4698715209961,
+            "Instances": [],
+            "Parents": [],
+            "Aliases": [],
+            "Categories": [
+                {
+                    "Name": "Home and Indoors"
+                }
+            ]
+        },
+        {
+            "Name": "Trash",
+            "Confidence": 78.98699951171875,
+            "Instances": [],
+            "Parents": [
+                {
+                    "Name": "Garbage"
+                }
+            ],
+            "Aliases": [],
+            "Categories": [
+                {
+                    "Name": "Home and Indoors"
+                }
+            ]
+        },
+        {
+            "Name": "Bonfire",
+            "Confidence": 77.48229217529297,
+            "Instances": [
+                {
+                    "BoundingBox": {
+                        "Width": 0.4324253499507904,
+                        "Height": 0.25564485788345337,
+                        "Left": 0.2913995385169983,
+                        "Top": 0.3732220232486725
+                    },
+                    "Confidence": 77.48229217529297
+                }
+            ],
+            "Parents": [
+                {
+                    "Name": "Fire"
+                },
+                {
+                    "Name": "Flame"
+                }
+            ],
+            "Aliases": [],
+            "Categories": [
+                {
+                    "Name": "Travel and Adventure"
+                }
+            ]
+        },
+        {
+            "Name": "Fire",
+            "Confidence": 77.48229217529297,
+            "Instances": [],
+            "Parents": [],
+            "Aliases": [],
+            "Categories": [
+                {
+                    "Name": "Public Safety"
+                }
+            ]
+        },
+        {
+            "Name": "Flame",
+            "Confidence": 77.48229217529297,
+            "Instances": [],
+            "Parents": [
+                {
+                    "Name": "Fire"
+                }
+            ],
+            "Aliases": [],
+            "Categories": [
+                {
+                    "Name": "Public Safety"
+                }
+            ]
+        },
+        {
+            "Name": "Pollution",
+            "Confidence": 54.76108169555664,
+            "Instances": [],
+            "Parents": [],
+            "Aliases": [],
+            "Categories": [
+                {
+                    "Name": "Nature and Outdoors"
+                }
+            ]
+        }
+    ],
+    "LabelModelVersion": "3.0"
+}

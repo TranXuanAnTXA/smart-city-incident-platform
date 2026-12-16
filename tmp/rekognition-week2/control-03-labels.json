@@ -1,0 +1,202 @@
+{
+    "Labels": [
+        {
+            "Name": "Road",
+            "Confidence": 100.0,
+            "Instances": [],
+            "Parents": [],
+            "Aliases": [],
+            "Categories": [
+                {
+                    "Name": "Transport and Logistics"
+                }
+            ]
+        },
+        {
+            "Name": "Tarmac",
+            "Confidence": 99.9998779296875,
+            "Instances": [],
+            "Parents": [
+                {
+                    "Name": "Road"
+                }
+            ],
+            "Aliases": [
+                {
+                    "Name": "Asphalt"
+                }
+            ],
+            "Categories": [
+                {
+                    "Name": "Transport and Logistics"
+                }
+            ]
+        },
+        {
+            "Name": "Freeway",
+            "Confidence": 99.99966430664062,
+            "Instances": [],
+            "Parents": [
+                {
+                    "Name": "Road"
+                }
+            ],
+            "Aliases": [],
+            "Categories": [
+                {
+                    "Name": "Transport and Logistics"
+                }
+            ]
+        },
+        {
+            "Name": "Highway",
+            "Confidence": 99.99860382080078,
+            "Instances": [],
+            "Parents": [
+                {
+                    "Name": "Freeway"
+                },
+                {
+                    "Name": "Road"
+                }
+            ],
+            "Aliases": [],
+            "Categories": [
+                {
+                    "Name": "Transport and Logistics"
+                }
+            ]
+        },
+        {
+            "Name": "Nature",
+            "Confidence": 99.07982635498047,
+            "Instances": [],
+            "Parents": [
+                {
+                    "Name": "Outdoors"
+                }
+            ],
+            "Aliases": [],
+            "Categories": [
+                {
+                    "Name": "Nature and Outdoors"
+                }
+            ]
+        },
+        {
+            "Name": "Outdoors",
+            "Confidence": 99.07982635498047,
+            "Instances": [],
+            "Parents": [],
+            "Aliases": [],
+            "Categories": [
+                {
+                    "Name": "Nature and Outdoors"
+                }
+            ]
+        },
+        {
+            "Name": "Sky",
+            "Confidence": 99.07982635498047,
+            "Instances": [],
+            "Parents": [
+                {
+                    "Name": "Nature"
+                },
+                {
+                    "Name": "Outdoors"
+                }
+            ],
+            "Aliases": [],
+            "Categories": [
+                {
+                    "Name": "Nature and Outdoors"
+                }
+            ]
+        },
+        {
+            "Name": "Horizon",
+            "Confidence": 90.03350830078125,
+            "Instances": [],
+            "Parents": [
+                {
+                    "Name": "Nature"
+                },
+                {
+                    "Name": "Outdoors"
+                },
+                {
+                    "Name": "Sky"
+                }
+            ],
+            "Aliases": [],
+            "Categories": [
+                {
+                    "Name": "Nature and Outdoors"
+                }
+            ]
+        },
+        {
+            "Name": "Windmill",
+            "Confidence": 84.81346130371094,
+            "Instances": [
+                {
+                    "BoundingBox": {
+                        "Width": 0.00992120336741209,
+                        "Height": 0.028873199597001076,
+                        "Left": 0.6847009658813477,
+                        "Top": 0.4546244144439697
+                    },
+                    "Confidence": 84.81346130371094
+                },
+                {
+                    "BoundingBox": {
+                        "Width": 0.009178649634122849,
+                        "Height": 0.02437889762222767,
+                        "Left": 0.6346690654754639,
+                        "Top": 0.45474809408187866
+                    },
+                    "Confidence": 71.02277374267578
+                }
+            ],
+            "Parents": [
+                {
+                    "Name": "Outdoors"
+                }
+            ],
+            "Aliases": [],
+            "Categories": [
+                {
+                    "Name": "Buildings and Architecture"
+                }
+            ]
+        },
+        {
+            "Name": "Person",
+            "Confidence": 74.7667465209961,
+            "Instances": [
+                {
+                    "BoundingBox": {
+                        "Width": 0.009244536980986595,
+                        "Height": 0.013791930861771107,
+                        "Left": 0.3001967668533325,
+                        "Top": 0.46836400032043457
+                    },
+                    "Confidence": 74.7667465209961
+                }
+            ],
+            "Parents": [],
+            "Aliases": [
+                {
+                    "Name": "Human"
+                }
+            ],
+            "Categories": [
+                {
+                    "Name": "Person Description"
+                }
+            ]
+        }
+    ],
+    "LabelModelVersion": "3.0"
+}

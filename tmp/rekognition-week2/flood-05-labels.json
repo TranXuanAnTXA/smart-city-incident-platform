@@ -1,0 +1,280 @@
+{
+    "Labels": [
+        {
+            "Name": "Car",
+            "Confidence": 99.7099609375,
+            "Instances": [
+                {
+                    "BoundingBox": {
+                        "Width": 0.3929997980594635,
+                        "Height": 0.3325231075286865,
+                        "Left": 0.29918962717056274,
+                        "Top": 0.24354055523872375
+                    },
+                    "Confidence": 99.7099609375
+                },
+                {
+                    "BoundingBox": {
+                        "Width": 0.12438976764678955,
+                        "Height": 0.12202289700508118,
+                        "Left": 0.5683567523956299,
+                        "Top": 0.14763309061527252
+                    },
+                    "Confidence": 93.98429107666016
+                },
+                {
+                    "BoundingBox": {
+                        "Width": 0.23452113568782806,
+                        "Height": 0.21706299483776093,
+                        "Left": 0.1598152369260788,
+                        "Top": 0.15126746892929077
+                    },
+                    "Confidence": 92.85269165039062
+                }
+            ],
+            "Parents": [
+                {
+                    "Name": "Transportation"
+                },
+                {
+                    "Name": "Vehicle"
+                }
+            ],
+            "Aliases": [
+                {
+                    "Name": "Automobile"
+                }
+            ],
+            "Categories": [
+                {
+                    "Name": "Vehicles and Automotive"
+                }
+            ]
+        },
+        {
+            "Name": "Vehicle",
+            "Confidence": 99.7099609375,
+            "Instances": [],
+            "Parents": [
+                {
+                    "Name": "Transportation"
+                }
+            ],
+            "Aliases": [],
+            "Categories": [
+                {
+                    "Name": "Vehicles and Automotive"
+                }
+            ]
+        },
+        {
+            "Name": "Person",
+            "Confidence": 99.4576187133789,
+            "Instances": [
+                {
+                    "BoundingBox": {
+                        "Width": 0.07776706665754318,
+                        "Height": 0.38997161388397217,
+                        "Left": 0.11560077220201492,
+                        "Top": 0.08734354376792908
+                    },
+                    "Confidence": 99.4576187133789
+                },
+                {
+                    "BoundingBox": {
+                        "Width": 0.03267088904976845,
+                        "Height": 0.1035405844449997,
+                        "Left": 0.5345044136047363,
+                        "Top": 0.1430862993001938
+                    },
+                    "Confidence": 99.22423553466797
+                },
+                {
+                    "BoundingBox": {
+                        "Width": 0.029892394319176674,
+                        "Height": 0.07369208335876465,
+                        "Left": 0.391114205121994,
+                        "Top": 0.18789255619049072
+                    },
+                    "Confidence": 98.65323638916016
+                },
+                {
+                    "BoundingBox": {
+                        "Width": 0.04772769287228584,
+                        "Height": 0.15335525572299957,
+                        "Left": 0.32208237051963806,
+                        "Top": 0.18496140837669373
+                    },
+                    "Confidence": 97.28192901611328
+                },
+                {
+                    "BoundingBox": {
+                        "Width": 0.017645085230469704,
+                        "Height": 0.07557381689548492,
+                        "Left": 0.4858049154281616,
+                        "Top": 0.1684408038854599
+                    },
+                    "Confidence": 91.08483123779297
+                },
+                {
+                    "BoundingBox": {
+                        "Width": 0.015858065336942673,
+                        "Height": 0.05326181277632713,
+                        "Left": 0.6850588321685791,
+                        "Top": 0.14775551855564117
+                    },
+                    "Confidence": 84.57720947265625
+                },
+                {
+                    "BoundingBox": {
+                        "Width": 0.016078930348157883,
+                        "Height": 0.0763186663389206,
+                        "Left": 0.5313968658447266,
+                        "Top": 0.1552843153476715
+                    },
+                    "Confidence": 72.72258758544922
+                }
+            ],
+            "Parents": [],
+            "Aliases": [
+                {
+                    "Name": "Human"
+                }
+            ],
+            "Categories": [
+                {
+                    "Name": "Person Description"
+                }
+            ]
+        },
+        {
+            "Name": "Flood",
+            "Confidence": 98.65387725830078,
+            "Instances": [],
+            "Parents": [
+                {
+                    "Name": "Water"
+                }
+            ],
+            "Aliases": [],
+            "Categories": [
+                {
+                    "Name": "Nature and Outdoors"
+                }
+            ]
+        },
+        {
+            "Name": "Water",
+            "Confidence": 98.65387725830078,
+            "Instances": [],
+            "Parents": [],
+            "Aliases": [],
+            "Categories": [
+                {
+                    "Name": "Nature and Outdoors"
+                }
+            ]
+        },
+        {
+            "Name": "Footwear",
+            "Confidence": 60.525779724121094,
+            "Instances": [],
+            "Parents": [
+                {
+                    "Name": "Clothing"
+                }
+            ],
+            "Aliases": [],
+            "Categories": [
+                {
+                    "Name": "Apparel and Accessories"
+                }
+            ]
+        },
+        {
+            "Name": "Shoe",
+            "Confidence": 60.525779724121094,
+            "Instances": [
+                {
+                    "BoundingBox": {
+                        "Width": 0.046988848596811295,
+                        "Height": 0.02097317948937416,
+                        "Left": 0.12767155468463898,
+                        "Top": 0.4560115337371826
+                    },
+                    "Confidence": 60.525779724121094
+                },
+                {
+                    "BoundingBox": {
+                        "Width": 0.025352556258440018,
+                        "Height": 0.0164918415248394,
+                        "Left": 0.33172863721847534,
+                        "Top": 0.3269523084163666
+                    },
+                    "Confidence": 54.39816665649414
+                }
+            ],
+            "Parents": [
+                {
+                    "Name": "Clothing"
+                },
+                {
+                    "Name": "Footwear"
+                }
+            ],
+            "Aliases": [],
+            "Categories": [
+                {
+                    "Name": "Apparel and Accessories"
+                }
+            ]
+        },
+        {
+            "Name": "Rescue",
+            "Confidence": 59.320987701416016,
+            "Instances": [],
+            "Parents": [],
+            "Aliases": [],
+            "Categories": [
+                {
+                    "Name": "Public Safety"
+                }
+            ]
+        },
+        {
+            "Name": "Rain",
+            "Confidence": 58.444637298583984,
+            "Instances": [],
+            "Parents": [],
+            "Aliases": [],
+            "Categories": [
+                {
+                    "Name": "Nature and Outdoors"
+                }
+            ]
+        },
+        {
+            "Name": "Hurricane",
+            "Confidence": 50.131874084472656,
+            "Instances": [],
+            "Parents": [
+                {
+                    "Name": "Nature"
+                },
+                {
+                    "Name": "Outdoors"
+                },
+                {
+                    "Name": "Storm"
+                }
+            ],
+            "Aliases": [],
+            "Categories": [
+                {
+                    "Name": "Nature and Outdoors"
+                }
+            ]
+        }
+    ],
+    "LabelModelVersion": "3.0"
+}

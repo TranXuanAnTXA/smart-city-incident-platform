@@ -1,0 +1,202 @@
+{
+    "Labels": [
+        {
+            "Name": "Road",
+            "Confidence": 100.0,
+            "Instances": [],
+            "Parents": [],
+            "Aliases": [],
+            "Categories": [
+                {
+                    "Name": "Transport and Logistics"
+                }
+            ]
+        },
+        {
+            "Name": "Tarmac",
+            "Confidence": 99.99996185302734,
+            "Instances": [],
+            "Parents": [
+                {
+                    "Name": "Road"
+                }
+            ],
+            "Aliases": [
+                {
+                    "Name": "Asphalt"
+                }
+            ],
+            "Categories": [
+                {
+                    "Name": "Transport and Logistics"
+                }
+            ]
+        },
+        {
+            "Name": "City",
+            "Confidence": 99.99940490722656,
+            "Instances": [],
+            "Parents": [],
+            "Aliases": [
+                {
+                    "Name": "Town"
+                }
+            ],
+            "Categories": [
+                {
+                    "Name": "Buildings and Architecture"
+                }
+            ]
+        },
+        {
+            "Name": "Street",
+            "Confidence": 99.99940490722656,
+            "Instances": [],
+            "Parents": [
+                {
+                    "Name": "City"
+                },
+                {
+                    "Name": "Road"
+                },
+                {
+                    "Name": "Urban"
+                }
+            ],
+            "Aliases": [],
+            "Categories": [
+                {
+                    "Name": "Buildings and Architecture"
+                }
+            ]
+        },
+        {
+            "Name": "Urban",
+            "Confidence": 99.99940490722656,
+            "Instances": [],
+            "Parents": [],
+            "Aliases": [],
+            "Categories": [
+                {
+                    "Name": "Colors and Visual Composition"
+                }
+            ]
+        },
+        {
+            "Name": "Freeway",
+            "Confidence": 99.84379577636719,
+            "Instances": [],
+            "Parents": [
+                {
+                    "Name": "Road"
+                }
+            ],
+            "Aliases": [],
+            "Categories": [
+                {
+                    "Name": "Transport and Logistics"
+                }
+            ]
+        },
+        {
+            "Name": "Highway",
+            "Confidence": 99.84379577636719,
+            "Instances": [],
+            "Parents": [
+                {
+                    "Name": "Freeway"
+                },
+                {
+                    "Name": "Road"
+                }
+            ],
+            "Aliases": [],
+            "Categories": [
+                {
+                    "Name": "Transport and Logistics"
+                }
+            ]
+        },
+        {
+            "Name": "Outdoors",
+            "Confidence": 84.53263854980469,
+            "Instances": [],
+            "Parents": [],
+            "Aliases": [],
+            "Categories": [
+                {
+                    "Name": "Nature and Outdoors"
+                }
+            ]
+        },
+        {
+            "Name": "Fire Hydrant",
+            "Confidence": 63.01102066040039,
+            "Instances": [
+                {
+                    "BoundingBox": {
+                        "Width": 0.017819935455918312,
+                        "Height": 0.02364666759967804,
+                        "Left": 0.23930150270462036,
+                        "Top": 0.6167567372322083
+                    },
+                    "Confidence": 63.01102066040039
+                }
+            ],
+            "Parents": [
+                {
+                    "Name": "Hydrant"
+                }
+            ],
+            "Aliases": [],
+            "Categories": [
+                {
+                    "Name": "Public Safety"
+                }
+            ]
+        },
+        {
+            "Name": "Car",
+            "Confidence": 61.911659240722656,
+            "Instances": [
+                {
+                    "BoundingBox": {
+                        "Width": 0.04366954788565636,
+                        "Height": 0.01260082982480526,
+                        "Left": 0.22189489006996155,
+                        "Top": 0.585494339466095
+                    },
+                    "Confidence": 61.911659240722656
+                },
+                {
+                    "BoundingBox": {
+                        "Width": 0.0318717285990715,
+                        "Height": 0.012774352915585041,
+                        "Left": 0.39570876955986023,
+                        "Top": 0.5562881827354431
+                    },
+                    "Confidence": 57.49089813232422
+                }
+            ],
+            "Parents": [
+                {
+                    "Name": "Transportation"
+                },
+                {
+                    "Name": "Vehicle"
+                }
+            ],
+            "Aliases": [
+                {
+                    "Name": "Automobile"
+                }
+            ],
+            "Categories": [
+                {
+                    "Name": "Vehicles and Automotive"
+                }
+            ]
+        }
+    ],
+    "LabelModelVersion": "3.0"
+}
