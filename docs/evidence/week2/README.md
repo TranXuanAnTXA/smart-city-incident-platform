@@ -47,10 +47,23 @@ Các hình dưới đây được thu thập từ quá trình triển khai và k
 | Hình 29 | `work3-09-cloudwatch-validate-init-logs.png` | CloudWatch log group `/aws/lambda/SmartCity-ValidateInit` |
 | Hình 30 | `work3-10-post-reports-validation-errors.png` | Sáu trường hợp validation lỗi của `POST /reports` đều trả HTTP 400: thiếu trường, sai kiểu tọa độ, tọa độ ngoài phạm vi, email sai và body rỗng |
 
+## Công việc 4 – Kiểm duyệt và phân loại ảnh
+
+| Hình | File | Nội dung |
+| --- | --- | --- |
+| Hình 31 | `work4-01-moderate-image-code.png` | Mã nguồn Lambda `SmartCity-ModerateImage`, gọi `DetectModerationLabels` và xử lý kết quả kiểm duyệt |
+| Hình 32 | `work4-02-moderate-image-environment.png` | Biến môi trường của `SmartCity-ModerateImage`, gồm bucket ảnh, bảng `Reports` và ngưỡng confidence |
+| Hình 33 | `work4-03-moderate-image-runtime.png` | Runtime Python và handler `lambda_handler` của `SmartCity-ModerateImage` |
+| Hình 34 | `work4-04-classify-incident-environment.png` | Biến môi trường của `SmartCity-ClassifyIncident`, gồm bucket ảnh, file mapping và ngưỡng nhận diện |
+| Hình 35 | `work4-05-classify-incident-code.png` | Mã nguồn `SmartCity-ClassifyIncident` và file `label-mapping.csv` được đóng gói cùng Lambda |
+| Hình 36 | `work4-06-classify-incident-runtime.png` | Runtime Python và handler `lambda_handler` của `SmartCity-ClassifyIncident` |
+| Hình 37 | `work4-07-classify-pothole-result.png` | Kết quả test ảnh ổ gà, gợi ý `road_hazard` với confidence khoảng 98,81% |
+| Hình 38 | `work4-08-moderate-trash-result.png` | Kết quả test ảnh rác, `status=PASSED` và `ModerationLabels=[]` |
+| Hình 39 | `work4-09-classify-incident-test-result.png` | Kết quả chạy thử `SmartCity-ClassifyIncident`, gồm `suggestedType`, `confidence` và `rekognitionLabels` |
+
 ## Minh chứng còn thiếu
 
 Hiện chưa có ảnh evidence Tuần 2 cho các phần sau:
 
 - Công việc 3: đã có ảnh tổng hợp sáu request lỗi; nếu cần đối chiếu chi tiết từng request, có thể tách thành các ảnh riêng.
-- Công việc 4: kết quả `moderate_image`, `classify_incident` và trạng thái `REJECTED` hoặc loại sự cố được gợi ý.
 - Công việc 5: SNS subscription `Confirmed`, Step Functions execution và CloudWatch log của workflow.
