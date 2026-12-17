@@ -61,9 +61,29 @@ Các hình dưới đây được thu thập từ quá trình triển khai và k
 | Hình 38 | `work4-08-moderate-trash-result.png` | Kết quả test ảnh rác, `status=PASSED` và `ModerationLabels=[]` |
 | Hình 39 | `work4-09-classify-incident-test-result.png` | Kết quả chạy thử `SmartCity-ClassifyIncident`, gồm `suggestedType`, `confidence` và `rekognitionLabels` |
 
+## Công việc 5 – SNS, Step Functions, function và S3
+
+| Hình | File | Nội dung |
+| --- | --- | --- |
+| Hình 40 | `work5-01-sns-topic-created.png` | Topic SNS `incident-notifications` được tạo thành công tại `us-east-1` |
+| Hình 41 | `work5-02-sns-subscription-confirmed.png` | Email subscription của topic ở trạng thái `Confirmed` |
+| Hình 42 | `work5-03-sns-publish-message.png` | Nội dung thông báo kiểm thử được chuẩn bị để publish lên topic |
+| Hình 43 | `work5-04-sns-message-published.png` | SNS xác nhận publish message thành công và hiển thị `Message ID` |
+| Hình 44 | `work5-05-sns-email-received.png` | Email thông báo được nhận thành công từ SNS |
+| Hình 45 | `work5-06-stepfunctions-workflow-draft.png` | Bản thiết kế workflow gồm ModerateImage, Choice, ClassifyIncident và SaveResult |
+| Hình 46 | `work5-07-saveresult-environment.png` | Biến môi trường của Lambda `SmartCity-SaveResult`, gồm `Reports` và `SNS_TOPIC_ARN` |
+| Hình 47 | `work5-08-saveresult-test-processed.png` | Kiểm thử `SmartCity-SaveResult` trả `PROCESSED`, `suggestedType=trash` và confidence |
+| Hình 48 | `work5-09-stepfunctions-created.png` | State machine `SmartCity-Incident-Workflow` được tạo thành công |
+| Hình 49 | `work5-10-stepfunctions-definition.png` | Định nghĩa state machine với Lambda invocation, `ResultPath`, `Retry` và `Catch` |
+| Hình 50 | `work5-11-dynamodb-processed-report.png` | Item DynamoDB Reports lưu kết quả xử lý, confidence, imageKey và rekognitionLabels |
+| Hình 51 | `work5-12-stepfunctions-execution-table.png` | Các state trong execution đều có trạng thái `Succeeded` |
+| Hình 52 | `work5-13-stepfunctions-execution-graph.png` | Graph view của execution thành công từ kiểm duyệt đến lưu kết quả |
+| Hình 53 | `work5-14-cloudwatch-saveresult-log.png` | CloudWatch log của `SmartCity-SaveResult` |
+| Hình 54 | `work5-15-sns-processed-email.png` | Email SNS sau khi báo cáo được xử lý, gồm `PROCESSED`, `suggestedType` và confidence |
+| Hình 55 | `work5-16-s3-retained-accepted-images.png` | Các ảnh được chấp nhận còn lại trong prefix `uploads/week2-rekognition/` trên S3 |
+
 ## Minh chứng còn thiếu
 
 Hiện chưa có ảnh evidence Tuần 2 cho các phần sau:
 
 - Công việc 3: đã có ảnh tổng hợp sáu request lỗi; nếu cần đối chiếu chi tiết từng request, có thể tách thành các ảnh riêng.
-- Công việc 5: SNS subscription `Confirmed`, Step Functions execution và CloudWatch log của workflow.
