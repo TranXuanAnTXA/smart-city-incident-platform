@@ -1,0 +1,7 @@
+rekognition_label,incident_type,priority,note
+Road,,,"Label xuất hiện ở cả ảnh control và ảnh pothole; chỉ mô tả bối cảnh đường, chưa đủ căn cứ để suy ra road_hazard; cần đối chiếu thêm."
+Water,,,"Label xuất hiện ở cả ảnh flood và pothole dưới dạng nước hoặc puddle; không tự động ánh xạ thành flood; cần đối chiếu thêm."
+Tar,road_hazard,medium,"Label xuất hiện ở nhóm ảnh pothole và là tín hiệu phù hợp nhất cho road_hazard; vẫn cần đối chiếu với lựa chọn người dùng vì không phải ảnh pothole nào cũng trả về Tar."
+Garbage,trash,medium,Label xuất hiện thực tế trong các ảnh trash; có thể ánh xạ thành trash.
+Trash,trash,medium,Label xuất hiện thực tế trong các ảnh trash; có thể ánh xạ thành trash.
+Flood,flood,high,Label xuất hiện thực tế trong các ảnh flood; có thể ánh xạ thành flood.
