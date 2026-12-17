@@ -1,0 +1,124 @@
+{
+  "Comment": "SmartCity image moderation and incident classification workflow",
+  "StartAt": "ModerateImage",
+  "States": {
+    "ModerateImage": {
+      "Type": "Task",
+      "Resource": "arn:aws:states:::lambda:invoke",
+      "Parameters": {
+        "FunctionName": "arn:aws:lambda:us-east-1:891376926827:function:SmartCity-ModerateImage",
+        "Payload": {
+          "reportId.$": "$.reportId",
+          "imageKey.$": "$.imageKey"
+        }
+      },
+      "ResultPath": "$.moderation",
+      "Retry": [
+        {
+          "ErrorEquals": [
+            "Lambda.ServiceException",
+            "Lambda.AWSLambdaException",
+            "Lambda.SdkClientException"
+          ],
+          "IntervalSeconds": 2,
+          "MaxAttempts": 2,
+          "BackoffRate": 2
+        }
+      ],
+      "Catch": [
+        {
+          "ErrorEquals": ["States.ALL"],
+          "ResultPath": "$.error",
+          "Next": "ProcessingFailed"
+        }
+      ],
+      "Next": "CheckModerationResult"
+    },
+    "CheckModerationResult": {
+      "Type": "Choice",
+      "Choices": [
+        {
+          "Variable": "$.moderation.Payload.status",
+          "StringEquals": "REJECTED",
+          "Next": "SaveResult"
+        },
+        {
+          "Variable": "$.moderation.Payload.status",
+          "StringEquals": "PASSED",
+          "Next": "ClassifyIncident"
+        }
+      ],
+      "Default": "ProcessingFailed"
+    },
+    "ClassifyIncident": {
+      "Type": "Task",
+      "Resource": "arn:aws:states:::lambda:invoke",
+      "Parameters": {
+        "FunctionName": "arn:aws:lambda:us-east-1:891376926827:function:SmartCity-ClassifyIncident",
+        "Payload": {
+          "reportId.$": "$.reportId",
+          "imageKey.$": "$.imageKey"
+        }
+      },
+      "ResultPath": "$.classification",
+      "Retry": [
+        {
+          "ErrorEquals": [
+            "Lambda.ServiceException",
+            "Lambda.AWSLambdaException",
+            "Lambda.SdkClientException"
+          ],
+          "IntervalSeconds": 2,
+          "MaxAttempts": 2,
+          "BackoffRate": 2
+        }
+      ],
+      "Catch": [
+        {
+          "ErrorEquals": ["States.ALL"],
+          "ResultPath": "$.error",
+          "Next": "ProcessingFailed"
+        }
+      ],
+      "Next": "SaveResult"
+    },
+    "SaveResult": {
+      "Type": "Task",
+      "Resource": "arn:aws:states:::lambda:invoke",
+      "Parameters": {
+        "FunctionName": "arn:aws:lambda:us-east-1:891376926827:function:SmartCity-SaveResult",
+        "Payload.$": "$"
+      },
+      "ResultPath": "$.saveResult",
+      "Retry": [
+        {
+          "ErrorEquals": [
+            "Lambda.ServiceException",
+            "Lambda.AWSLambdaException",
+            "Lambda.SdkClientException"
+          ],
+          "IntervalSeconds": 2,
+          "MaxAttempts": 2,
+          "BackoffRate": 2
+        }
+      ],
+      "Catch": [
+        {
+          "ErrorEquals": ["States.ALL"],
+          "ResultPath": "$.error",
+          "Next": "ProcessingFailed"
+        }
+      ],
+      "Next": "End"
+    },
+    "End": {
+      "Type": "Pass",
+      "End": true
+    },
+    "ProcessingFailed": {
+      "Type": "Fail",
+      "Error": "WorkflowProcessingFailed",
+      "Cause": "A Lambda task failed or moderation returned an unexpected status"
+    }
+  }
+}
