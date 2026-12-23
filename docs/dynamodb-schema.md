@@ -10,7 +10,9 @@ Tài liệu chốt schema ban đầu cho bảng `Reports` của hệ thống **C
 | `SK` | String | Sort key, giá trị metadata hiện tại là `METADATA` |
 | `reportId` | String | Mã báo cáo, ví dụ `R001` |
 | `type` | String | Loại sự cố do người dân chọn |
-| `status` | String | `RECEIVED`, `PROCESSED` hoặc `REJECTED` |
+| `status` | String | `RECEIVED`, `PROCESSED`, `REJECTED` hoặc `FAILED` sau khi tích hợp nhánh lỗi |
+| `failureCode` | String | Mã lỗi kỹ thuật được `HandleFailure` ghi khi workflow thất bại |
+| `failedExecutionArn` | String | ARN của execution thất bại để đối chiếu trong Step Functions |
 | `lat` | Number | Vĩ độ |
 | `lng` | Number | Kinh độ |
 | `imageKey` | String | Đường dẫn object trong S3 |

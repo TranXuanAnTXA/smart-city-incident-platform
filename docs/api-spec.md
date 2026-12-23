@@ -88,3 +88,6 @@ Lấy danh sách báo cáo để hiển thị trên bản đồ. Có thể truy�
 | `RECEIVED` | Đã tiếp nhận báo cáo |
 | `PROCESSED` | Đã kiểm duyệt và xử lý hợp lệ |
 | `REJECTED` | Bị từ chối do ảnh vi phạm chính sách |
+| `FAILED` | Workflow gặp lỗi kỹ thuật. Trạng thái này được ghi sau khi tích hợp `HandleFailure` vào state machine. |
+
+Với `FAILED`, bản ghi có thể chứa `failureCode` và `failedExecutionArn` để đối chiếu lỗi.
