@@ -1,4 +1,4 @@
-"""Validate a citizen incident and create its initial DynamoDB record."""
+"""Validate a citizen incident, persist it, and start the processing workflow."""
 
 import json
 import logging
@@ -7,20 +7,30 @@ import re
 import uuid
 from datetime import datetime, timezone
 from decimal import Decimal
-from typing import Any, Dict, Optional
+from typing import Any, Dict
 
 import boto3
-from botocore.exceptions import ClientError
+from botocore.exceptions import BotoCoreError, ClientError
 
 
 logger = logging.getLogger()
 logger.setLevel(logging.INFO)
 
 dynamodb = boto3.resource("dynamodb")
+_sfn_client = None
 
 REPORTS_TABLE = os.environ.get("REPORTS_TABLE")
+MAX_DESCRIPTION_LENGTH = 500
 ALLOWED_TYPES = {"pothole", "trash", "flood"}
 EMAIL_PATTERN = re.compile(r"^[^\s@]+@[^\s@]+\.[^\s@]+$")
+
+
+def _step_functions() -> Any:
+    """Reuse the client across invocations in the same Lambda environment."""
+    global _sfn_client
+    if _sfn_client is None:
+        _sfn_client = boto3.client("stepfunctions")
+    return _sfn_client
 
 
 def _response(status_code: int, body: Dict[str, Any]) -> Dict[str, Any]:
@@ -35,7 +45,7 @@ def _response(status_code: int, body: Dict[str, Any]) -> Dict[str, Any]:
             "Access-Control-Allow-Headers": "Content-Type",
             "Access-Control-Allow-Methods": "POST,OPTIONS",
         },
-        "body": json.dumps(body, ensure_ascii=False),
+        "body": "" if status_code == 204 else json.dumps(body, ensure_ascii=False),
     }
 
 
@@ -75,10 +85,11 @@ def _validate_payload(payload: Dict[str, Any]) -> Dict[str, str]:
             errors[field] = "field is required"
 
     description = payload.get("description")
-    if description is not None and (
-        not isinstance(description, str) or not description.strip()
-    ):
-        errors["description"] = "must be a non-empty string"
+    if description is not None:
+        if not isinstance(description, str) or not description.strip():
+            errors["description"] = "must be a non-empty string"
+        elif len(description.strip()) > MAX_DESCRIPTION_LENGTH:
+            errors["description"] = f"must be at most {MAX_DESCRIPTION_LENGTH} characters"
 
     incident_type = payload.get("type")
     if incident_type is not None:
@@ -111,17 +122,10 @@ def _validate_payload(payload: Dict[str, Any]) -> Dict[str, str]:
     return errors
 
 
-def _redacted_payload(payload: Dict[str, Any]) -> Dict[str, Any]:
-    """Avoid writing a citizen's full email address to CloudWatch logs."""
-    logged = dict(payload)
-    if isinstance(logged.get("email"), str):
-        logged["email"] = "[REDACTED]"
-    return logged
-
-
 def lambda_handler(event: Dict[str, Any], context: Any) -> Dict[str, Any]:
     """Validate, persist, and acknowledge a new incident report."""
-    if event.get("requestContext", {}).get("http", {}).get("method") == "OPTIONS":
+    method = event.get("requestContext", {}).get("http", {}).get("method") or event.get("httpMethod")
+    if method == "OPTIONS":
         return _response(204, {})
 
     if not REPORTS_TABLE:
@@ -134,8 +138,6 @@ def lambda_handler(event: Dict[str, Any], context: Any) -> Dict[str, Any]:
         logger.warning("Invalid request body: %s", exc)
         return _response(400, {"message": str(exc)})
 
-    logger.info("Input: %s", json.dumps(_redacted_payload(payload), ensure_ascii=False))
-
     validation_errors = _validate_payload(payload)
     if validation_errors:
         logger.warning("Validation failed: %s", validation_errors)
@@ -146,6 +148,11 @@ def lambda_handler(event: Dict[str, Any], context: Any) -> Dict[str, Any]:
                 "errors": validation_errors,
             },
         )
+
+    state_machine_arn = os.environ.get("STATE_MACHINE_ARN", "").strip()
+    if not state_machine_arn:
+        logger.error("STATE_MACHINE_ARN environment variable is not configured")
+        return _response(500, {"message": "Could not start report processing"})
 
     report_id = str(uuid.uuid4())
     created_at = datetime.now(timezone.utc).isoformat().replace("+00:00", "Z")
@@ -173,6 +180,23 @@ def lambda_handler(event: Dict[str, Any], context: Any) -> Dict[str, Any]:
         return _response(500, {"message": "Could not save report"})
 
     logger.info("DynamoDB write succeeded for report ID: %s", report_id)
+
+    try:
+        execution = _step_functions().start_execution(
+            stateMachineArn=state_machine_arn,
+            name=f"report-{report_id}",
+            input=json.dumps({"reportId": report_id, "imageKey": item["imageKey"]}),
+        )
+    except (ClientError, BotoCoreError) as exc:
+        # Keep the record for investigation. A transport error can occur after AWS accepts the call.
+        logger.error("StartExecution failed for reportId=%s errorType=%s", report_id, type(exc).__name__)
+        return _response(
+            500,
+            {"message": "Could not confirm report processing", "reportId": report_id},
+        )
+
+    execution_arn = execution["executionArn"]
+    logger.info("Workflow started reportId=%s executionArn=%s", report_id, execution_arn)
     return _response(
         202,
         {
@@ -181,5 +205,6 @@ def lambda_handler(event: Dict[str, Any], context: Any) -> Dict[str, Any]:
             "status": "RECEIVED",
             "createdAt": created_at,
             "imageKey": item["imageKey"],
+            "executionArn": execution_arn,
         },
     )

@@ -7,7 +7,7 @@ Tài liệu mô tả hợp đồng API ban đầu cho hệ thống **Citizen Urb
 | Method | Endpoint | Đầu vào | Đầu ra |
 | --- | --- | --- | --- |
 | `GET` | `/upload-url` | Query: `content_type` | `upload_url`, `s3_key` |
-| `POST` | `/reports` | Body: `description`, `type`, `lat`, `lng`, `imageKey`, `email` | HTTP `202`, `reportId`, `status` |
+| `POST` | `/reports` | Body: `description`, `type`, `lat`, `lng`, `imageKey`, `email` | HTTP `202`, `reportId`, `status`, `executionArn` |
 | `GET` | `/reports/{reportId}` | Path: `reportId` | Trạng thái và kết quả báo cáo |
 | `GET` | `/reports` | Query tùy chọn: `status` | Danh sách báo cáo |
 
@@ -34,6 +34,8 @@ content_type: string
 
 Tiếp nhận báo cáo để xử lý bất đồng bộ. API kiểm tra dữ liệu đầu vào, sinh `reportId`, lưu trạng thái ban đầu `RECEIVED` vào DynamoDB và kích hoạt quy trình xử lý.
 
+`description` phải có từ 1 đến 500 ký tự sau khi bỏ khoảng trắng ở hai đầu.
+
 **Request body:**
 
 ```json
@@ -52,9 +54,12 @@ Tiếp nhận báo cáo để xử lý bất đồng bộ. API kiểm tra dữ l
 ```json
 {
   "reportId": "R001",
-  "status": "RECEIVED"
+  "status": "RECEIVED",
+  "executionArn": "arn:aws:states:us-east-1:123456789012:execution:reports:report-R001"
 }
 ```
+
+`executionArn` dùng để đối chiếu lần chạy trong Step Functions. Nếu API trả `500` kèm `reportId` sau khi ghi DynamoDB, dùng mã đó để kiểm tra bản ghi và lịch sử thực thi.
 
 ### `GET /reports/{reportId}`
 
