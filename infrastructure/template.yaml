@@ -13,6 +13,15 @@ Parameters:
     Type: String
     Default: "[TenKhongDau]"
     Description: Tag Owner (ten khong dau) cho tat ca tai nguyen AWS.
+  ReportsTableName:
+    Type: String
+    Default: Reports
+    Description: Existing DynamoDB table that stores incident reports.
+  FailureTopicArn:
+    Type: String
+    AllowedPattern: '^arn:aws:sns:us-east-1:[0-9]{12}:[A-Za-z0-9_-]+$'
+    ConstraintDescription: Enter the ARN of an existing standard SNS topic in us-east-1.
+    Description: Existing SNS topic that receives workflow failure alerts.
 
 Globals:
   Function:
@@ -26,5 +35,23 @@ Globals:
 # Tat ca dich vu can IAM Role (Lambda, Step Functions, API Gateway...) chi su dung LabRole:
 #   arn:aws:iam::${AWS::AccountId}:role/LabRole
 
-# TODO: Khai bao tai nguyen S3, DynamoDB, SNS o buoc sau.
-Resources: {}
+# The table and SNS topic are supplied as existing resources in this step.
+Resources:
+  HandleFailureFunction:
+    Type: AWS::Serverless::Function
+    Properties:
+      FunctionName: SmartCity-HandleFailure
+      CodeUri: ../src/handle_failure/
+      Handler: handler.lambda_handler
+      Runtime: python3.13
+      Timeout: 15
+      Role: !Sub 'arn:${AWS::Partition}:iam::${AWS::AccountId}:role/LabRole'
+      Environment:
+        Variables:
+          REPORTS_TABLE: !Ref ReportsTableName
+          FAILURE_TOPIC_ARN: !Ref FailureTopicArn
+
+Outputs:
+  HandleFailureFunctionArn:
+    Description: Lambda ARN used by the Step Functions failure state.
+    Value: !GetAtt HandleFailureFunction.Arn
