@@ -9,7 +9,8 @@
         "FunctionName": "arn:aws:lambda:us-east-1:891376926827:function:SmartCity-ModerateImage",
         "Payload": {
           "reportId.$": "$.reportId",
-          "imageKey.$": "$.imageKey"
+          "imageKey.$": "$.imageKey",
+          "executionArn.$": "$$.Execution.Id"
         }
       },
       "ResultPath": "$.moderation",
@@ -61,7 +62,8 @@
         "FunctionName": "arn:aws:lambda:us-east-1:891376926827:function:SmartCity-ClassifyIncident",
         "Payload": {
           "reportId.$": "$.reportId",
-          "imageKey.$": "$.imageKey"
+          "imageKey.$": "$.imageKey",
+          "executionArn.$": "$$.Execution.Id"
         }
       },
       "ResultPath": "$.classification",
@@ -95,7 +97,10 @@
       "Resource": "arn:aws:states:::lambda:invoke",
       "Parameters": {
         "FunctionName": "arn:aws:lambda:us-east-1:891376926827:function:SmartCity-SaveResult",
-        "Payload.$": "$"
+        "Payload": {
+          "workflow.$": "$",
+          "executionArn.$": "$$.Execution.Id"
+        }
       },
       "ResultPath": "$.saveResult",
       "Retry": [

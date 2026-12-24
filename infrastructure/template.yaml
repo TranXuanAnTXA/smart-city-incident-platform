@@ -4,6 +4,14 @@ Description: >
   Smart City Incident Platform (Phase 1) - Citizen Urban Incident Reporting System
   with Image Moderation on AWS Learner Lab (us-east-1).
 
+Metadata:
+  cfn-lint:
+    config:
+      # FailureTopicArn is intentionally optional when ProvisionDataResources=true;
+      # the selected branch then uses the topic created by this template.
+      ignore_checks:
+        - W1030
+
 Parameters:
   ProjectTag:
     Type: String
@@ -19,9 +27,103 @@ Parameters:
     Description: Existing DynamoDB table that stores incident reports.
   FailureTopicArn:
     Type: String
-    AllowedPattern: '^arn:aws:sns:us-east-1:[0-9]{12}:[A-Za-z0-9_-]+$'
+    Default: ''
+    AllowedPattern: '^$|^arn:aws:sns:us-east-1:[0-9]{12}:[A-Za-z0-9_-]+$'
     ConstraintDescription: Enter the ARN of an existing standard SNS topic in us-east-1.
     Description: Existing SNS topic that receives workflow failure alerts.
+  ProvisionDataResources:
+    Type: String
+    Default: 'false'
+    AllowedValues: ['true', 'false']
+    Description: Create the Reports table and workflow-failure SNS topic when names are available.
+  FrontendOrigin:
+    Type: String
+    Default: 'http://localhost:5173'
+    AllowedPattern: '^https?://[A-Za-z0-9.-]+(:[0-9]{1,5})?$'
+    Description: Frontend origin without a path or trailing slash.
+  ProvisionSecuredBucket:
+    Type: String
+    Default: 'false'
+    AllowedValues: ['true', 'false']
+    Description: Create a new secured bucket during IaC rollout.
+  ExpireQuarantine:
+    Type: String
+    Default: 'false'
+    AllowedValues: ['true', 'false']
+    Description: Enable expiration for quarantine objects after confirming retention.
+  ExistingHttpApiId:
+    Type: String
+    Default: ''
+    AllowedPattern: '^([a-z0-9]+)?$'
+    Description: Optional existing HTTP API with GET /upload-url and POST /reports.
+  ExistingUploadFunctionName:
+    Type: String
+    Default: SmartCity-GetUploadUrl
+    AllowedPattern: '^[A-Za-z0-9_-]+(:[A-Za-z0-9_-]+)?$'
+    Description: Lambda function name and optional qualifier for GET /upload-url.
+  ExistingValidateFunctionName:
+    Type: String
+    Default: SmartCity-ValidateInit
+    AllowedPattern: '^[A-Za-z0-9_-]+(:[A-Za-z0-9_-]+)?$'
+    Description: Lambda function name and optional qualifier for POST /reports.
+  MetricNamespace:
+    Type: String
+    Default: SmartCity/Reports
+    AllowedPattern: '^[A-Za-z0-9_./-]{1,255}$'
+    Description: CloudWatch namespace used by the report status counters.
+  LogRetentionDays:
+    Type: Number
+    Default: 14
+    AllowedValues: [7, 14]
+    Description: Retention for log groups created by this template.
+  ProvisionLogGroups:
+    Type: String
+    Default: 'false'
+    AllowedValues: ['true', 'false']
+    Description: Create named Lambda log groups. Set true only when they do not already exist.
+  StateMachineArn:
+    Type: String
+    Default: ''
+    AllowedPattern: '^$|^arn:aws:states:us-east-1:[0-9]{12}:stateMachine:[A-Za-z0-9_-]+$'
+    Description: Existing state machine ARN used by the ExecutionsFailed alarm.
+  ProvisionStateMachine:
+    Type: String
+    Default: 'false'
+    AllowedValues: ['true', 'false']
+    Description: Provision a new state machine instead of reusing the manually-created one.
+  StateMachineName:
+    Type: String
+    Default: SmartCity-IncidentWorkflow-IaC
+    AllowedPattern: '^[A-Za-z0-9_-]{1,80}$'
+    Description: Name used only when ProvisionStateMachine is true.
+  ApiStageName:
+    Type: String
+    Default: test
+    AllowedPattern: '^[A-Za-z0-9_$.-]{1,128}$'
+    Description: Existing API Gateway stage used by the 5xx alarm.
+  ApiGatewayMetricName:
+    Type: String
+    Default: 5xx
+    AllowedValues: [5xx, 5XXError]
+    Description: HTTP API uses 5xx; REST API uses 5XXError.
+  ModerateFunctionName:
+    Type: String
+    Default: SmartCity-ModerateImage
+  ClassifyFunctionName:
+    Type: String
+    Default: SmartCity-ClassifyIncident
+  SaveResultFunctionName:
+    Type: String
+    Default: SmartCity-SaveResult
+
+Conditions:
+  CreateSecuredBucket: !Equals [!Ref ProvisionSecuredBucket, 'true']
+  EnableQuarantineExpiry: !Equals [!Ref ExpireQuarantine, 'true']
+  CreateSecurityStage: !Not [!Equals [!Ref ExistingHttpApiId, '']]
+  CreateDataResources: !Equals [!Ref ProvisionDataResources, 'true']
+  CreateManagedLogGroups: !Equals [!Ref ProvisionLogGroups, 'true']
+  CreateStateMachine: !Equals [!Ref ProvisionStateMachine, 'true']
+  HasStateMachineArn: !Not [!Equals [!Ref StateMachineArn, '']]
 
 Globals:
   Function:
@@ -35,8 +137,122 @@ Globals:
 # Tat ca dich vu can IAM Role (Lambda, Step Functions, API Gateway...) chi su dung LabRole:
 #   arn:aws:iam::${AWS::AccountId}:role/LabRole
 
-# The table and SNS topic are supplied as existing resources in this step.
+# The table, SNS topic, and API are supplied as existing resources by default.
+# Optional resources below are disabled to avoid colliding with manually-created names.
 Resources:
+  ProvisionedReportsTable:
+    Type: AWS::DynamoDB::Table
+    Condition: CreateDataResources
+    DeletionPolicy: Retain
+    UpdateReplacePolicy: Retain
+    Properties:
+      TableName: !Ref ReportsTableName
+      BillingMode: PAY_PER_REQUEST
+      AttributeDefinitions:
+        - AttributeName: PK
+          AttributeType: S
+        - AttributeName: SK
+          AttributeType: S
+      KeySchema:
+        - AttributeName: PK
+          KeyType: HASH
+        - AttributeName: SK
+          KeyType: RANGE
+      Tags:
+        - Key: Project
+          Value: !Ref ProjectTag
+        - Key: Owner
+          Value: !Ref OwnerTag
+  ProvisionedFailureTopic:
+    Type: AWS::SNS::Topic
+    Condition: CreateDataResources
+    DeletionPolicy: Retain
+    UpdateReplacePolicy: Retain
+    Properties:
+      TopicName: !Sub ${ProjectTag}-workflow-failures
+      Tags:
+        - Key: Project
+          Value: !Ref ProjectTag
+        - Key: Owner
+          Value: !Ref OwnerTag
+  SecuredImagesBucket:
+    Type: AWS::S3::Bucket
+    Condition: CreateSecuredBucket
+    DeletionPolicy: Retain
+    UpdateReplacePolicy: Retain
+    Properties:
+      PublicAccessBlockConfiguration:
+        BlockPublicAcls: true
+        IgnorePublicAcls: true
+        BlockPublicPolicy: true
+        RestrictPublicBuckets: true
+      CorsConfiguration:
+        CorsRules:
+          - AllowedOrigins: [!Ref FrontendOrigin]
+            AllowedMethods: [PUT]
+            AllowedHeaders: [Content-Type]
+            ExposedHeaders: [ETag]
+            MaxAge: 300
+      LifecycleConfiguration:
+        Rules:
+          - Id: ExpireQuarantineAfter7Days
+            Prefix: quarantine/
+            ExpirationInDays: 7
+            Status: !If [EnableQuarantineExpiry, Enabled, Disabled]
+      Tags:
+        - Key: Project
+          Value: !Ref ProjectTag
+        - Key: Owner
+          Value: !Ref OwnerTag
+  SecuredImagesBucketPolicy:
+    Type: AWS::S3::BucketPolicy
+    Condition: CreateSecuredBucket
+    DeletionPolicy: Retain
+    UpdateReplacePolicy: Retain
+    Properties:
+      Bucket: !Ref SecuredImagesBucket
+      PolicyDocument:
+        Version: '2012-10-17'
+        Statement:
+          - Sid: DenyInsecureTransport
+            Effect: Deny
+            Principal: '*'
+            Action: 's3:*'
+            Resource:
+              - !GetAtt SecuredImagesBucket.Arn
+              - !Sub '${SecuredImagesBucket.Arn}/*'
+            Condition:
+              Bool:
+                'aws:SecureTransport': 'false'
+  HttpApiSecurityStage:
+    Type: AWS::ApiGatewayV2::Stage
+    Condition: CreateSecurityStage
+    Properties:
+      ApiId: !Ref ExistingHttpApiId
+      StageName: security
+      AutoDeploy: true
+      DefaultRouteSettings:
+        ThrottlingRateLimit: 2
+        ThrottlingBurstLimit: 2
+      Tags:
+        Project: !Ref ProjectTag
+        Owner: !Ref OwnerTag
+  SecurityStageUploadPermission:
+    Type: AWS::Lambda::Permission
+    Condition: CreateSecurityStage
+    Properties:
+      Action: lambda:InvokeFunction
+      FunctionName: !Ref ExistingUploadFunctionName
+      Principal: apigateway.amazonaws.com
+      SourceArn: !Sub 'arn:${AWS::Partition}:execute-api:${AWS::Region}:${AWS::AccountId}:${ExistingHttpApiId}/security/GET/upload-url'
+  SecurityStageValidatePermission:
+    Type: AWS::Lambda::Permission
+    Condition: CreateSecurityStage
+    Properties:
+      Action: lambda:InvokeFunction
+      FunctionName: !Ref ExistingValidateFunctionName
+      Principal: apigateway.amazonaws.com
+      SourceArn: !Sub 'arn:${AWS::Partition}:execute-api:${AWS::Region}:${AWS::AccountId}:${ExistingHttpApiId}/security/POST/reports'
   HandleFailureFunction:
     Type: AWS::Serverless::Function
     Properties:
@@ -49,9 +265,285 @@ Resources:
       Environment:
         Variables:
           REPORTS_TABLE: !Ref ReportsTableName
-          FAILURE_TOPIC_ARN: !Ref FailureTopicArn
+          FAILURE_TOPIC_ARN: !If [CreateDataResources, !Ref ProvisionedFailureTopic, !Ref FailureTopicArn]
+          METRIC_NAMESPACE: !Ref MetricNamespace
+          PROJECT_TAG: !Ref ProjectTag
+
+  # Log groups are optional because manually-created Lambda log groups already
+  # exist in many Learner Lab accounts. Enable ProvisionLogGroups only after
+  # checking that these exact names are not present.
+  ModerateImageLogGroup:
+    Type: AWS::Logs::LogGroup
+    Condition: CreateManagedLogGroups
+    DeletionPolicy: Retain
+    UpdateReplacePolicy: Retain
+    Properties:
+      LogGroupName: !Sub /aws/lambda/${ModerateFunctionName}
+      RetentionInDays: !Ref LogRetentionDays
+      Tags:
+        - Key: Project
+          Value: !Ref ProjectTag
+        - Key: Owner
+          Value: !Ref OwnerTag
+  ClassifyIncidentLogGroup:
+    Type: AWS::Logs::LogGroup
+    Condition: CreateManagedLogGroups
+    DeletionPolicy: Retain
+    UpdateReplacePolicy: Retain
+    Properties:
+      LogGroupName: !Sub /aws/lambda/${ClassifyFunctionName}
+      RetentionInDays: !Ref LogRetentionDays
+      Tags:
+        - Key: Project
+          Value: !Ref ProjectTag
+        - Key: Owner
+          Value: !Ref OwnerTag
+  SaveResultLogGroup:
+    Type: AWS::Logs::LogGroup
+    Condition: CreateManagedLogGroups
+    DeletionPolicy: Retain
+    UpdateReplacePolicy: Retain
+    Properties:
+      LogGroupName: !Sub /aws/lambda/${SaveResultFunctionName}
+      RetentionInDays: !Ref LogRetentionDays
+      Tags:
+        - Key: Project
+          Value: !Ref ProjectTag
+        - Key: Owner
+          Value: !Ref OwnerTag
+  HandleFailureLogGroup:
+    Type: AWS::Logs::LogGroup
+    Condition: CreateManagedLogGroups
+    DeletionPolicy: Retain
+    UpdateReplacePolicy: Retain
+    Properties:
+      LogGroupName: /aws/lambda/SmartCity-HandleFailure
+      RetentionInDays: !Ref LogRetentionDays
+      Tags:
+        - Key: Project
+          Value: !Ref ProjectTag
+        - Key: Owner
+          Value: !Ref OwnerTag
+
+  WorkflowLogGroup:
+    Type: AWS::Logs::LogGroup
+    Condition: CreateStateMachine
+    DeletionPolicy: Retain
+    UpdateReplacePolicy: Retain
+    Properties:
+      LogGroupName: !Sub /aws/vendedlogs/states/${StateMachineName}
+      RetentionInDays: !Ref LogRetentionDays
+      Tags:
+        - Key: Project
+          Value: !Ref ProjectTag
+        - Key: Owner
+          Value: !Ref OwnerTag
+
+  IncidentWorkflow:
+    Type: AWS::Serverless::StateMachine
+    Condition: CreateStateMachine
+    Properties:
+      Name: !Ref StateMachineName
+      DefinitionUri: step-functions-moderation.asl.json
+      Role: !Sub arn:${AWS::Partition}:iam::${AWS::AccountId}:role/LabRole
+      Logging:
+        Level: ALL
+        IncludeExecutionData: false
+        Destinations:
+          - CloudWatchLogsLogGroup:
+              LogGroupArn: !Sub '${WorkflowLogGroup.Arn}:*'
+      Tags:
+        Project: !Ref ProjectTag
+        Owner: !Ref OwnerTag
+
+  StepFunctionsExecutionsFailedAlarm:
+    Type: AWS::CloudWatch::Alarm
+    Condition: HasStateMachineArn
+    Properties:
+      AlarmDescription: Step Functions execution failed.
+      Namespace: AWS/States
+      MetricName: ExecutionsFailed
+      Dimensions:
+        - Name: StateMachineArn
+          Value: !Ref StateMachineArn
+      Statistic: Sum
+      Period: 300
+      EvaluationPeriods: 1
+      DatapointsToAlarm: 1
+      Threshold: 1
+      ComparisonOperator: GreaterThanOrEqualToThreshold
+      TreatMissingData: notBreaching
+      AlarmActions: [!If [CreateDataResources, !Ref ProvisionedFailureTopic, !Ref FailureTopicArn]]
+      Tags:
+        - Key: Project
+          Value: !Ref ProjectTag
+        - Key: Owner
+          Value: !Ref OwnerTag
+
+  ModerateImageErrorsAlarm:
+    Type: AWS::CloudWatch::Alarm
+    Properties:
+      AlarmDescription: ModerateImage Lambda errors detected.
+      Namespace: AWS/Lambda
+      MetricName: Errors
+      Dimensions: [{Name: FunctionName, Value: !Ref ModerateFunctionName}]
+      Statistic: Sum
+      Period: 300
+      EvaluationPeriods: 1
+      Threshold: 1
+      ComparisonOperator: GreaterThanOrEqualToThreshold
+      TreatMissingData: notBreaching
+      AlarmActions: [!If [CreateDataResources, !Ref ProvisionedFailureTopic, !Ref FailureTopicArn]]
+      Tags:
+        - Key: Project
+          Value: !Ref ProjectTag
+        - Key: Owner
+          Value: !Ref OwnerTag
+
+  ClassifyIncidentErrorsAlarm:
+    Type: AWS::CloudWatch::Alarm
+    Properties:
+      AlarmDescription: ClassifyIncident Lambda errors detected.
+      Namespace: AWS/Lambda
+      MetricName: Errors
+      Dimensions: [{Name: FunctionName, Value: !Ref ClassifyFunctionName}]
+      Statistic: Sum
+      Period: 300
+      EvaluationPeriods: 1
+      Threshold: 1
+      ComparisonOperator: GreaterThanOrEqualToThreshold
+      TreatMissingData: notBreaching
+      AlarmActions: [!If [CreateDataResources, !Ref ProvisionedFailureTopic, !Ref FailureTopicArn]]
+      Tags:
+        - Key: Project
+          Value: !Ref ProjectTag
+        - Key: Owner
+          Value: !Ref OwnerTag
+
+  SaveResultErrorsAlarm:
+    Type: AWS::CloudWatch::Alarm
+    Properties:
+      AlarmDescription: SaveResult Lambda errors detected.
+      Namespace: AWS/Lambda
+      MetricName: Errors
+      Dimensions: [{Name: FunctionName, Value: !Ref SaveResultFunctionName}]
+      Statistic: Sum
+      Period: 300
+      EvaluationPeriods: 1
+      Threshold: 1
+      ComparisonOperator: GreaterThanOrEqualToThreshold
+      TreatMissingData: notBreaching
+      AlarmActions: [!If [CreateDataResources, !Ref ProvisionedFailureTopic, !Ref FailureTopicArn]]
+      Tags:
+        - Key: Project
+          Value: !Ref ProjectTag
+        - Key: Owner
+          Value: !Ref OwnerTag
+
+  HandleFailureErrorsAlarm:
+    Type: AWS::CloudWatch::Alarm
+    Properties:
+      AlarmDescription: HandleFailure Lambda errors detected.
+      Namespace: AWS/Lambda
+      MetricName: Errors
+      Dimensions: [{Name: FunctionName, Value: SmartCity-HandleFailure}]
+      Statistic: Sum
+      Period: 300
+      EvaluationPeriods: 1
+      Threshold: 1
+      ComparisonOperator: GreaterThanOrEqualToThreshold
+      TreatMissingData: notBreaching
+      AlarmActions: [!If [CreateDataResources, !Ref ProvisionedFailureTopic, !Ref FailureTopicArn]]
+      Tags:
+        - Key: Project
+          Value: !Ref ProjectTag
+        - Key: Owner
+          Value: !Ref OwnerTag
+
+  ApiGateway5xxAlarm:
+    Type: AWS::CloudWatch::Alarm
+    Condition: CreateSecurityStage
+    Properties:
+      AlarmDescription: API Gateway 5xx responses detected.
+      Namespace: AWS/ApiGateway
+      MetricName: !Ref ApiGatewayMetricName
+      Dimensions:
+        - Name: ApiId
+          Value: !Ref ExistingHttpApiId
+        - Name: Stage
+          Value: !Ref ApiStageName
+      Statistic: Sum
+      Period: 300
+      EvaluationPeriods: 1
+      Threshold: 1
+      ComparisonOperator: GreaterThanOrEqualToThreshold
+      TreatMissingData: notBreaching
+      AlarmActions: [!If [CreateDataResources, !Ref ProvisionedFailureTopic, !Ref FailureTopicArn]]
+      Tags:
+        - Key: Project
+          Value: !Ref ProjectTag
+        - Key: Owner
+          Value: !Ref OwnerTag
+
+  SmartCityMonitoringDashboard:
+    Type: AWS::CloudWatch::Dashboard
+    Properties:
+      DashboardName: !Sub ${ProjectTag}-Monitoring
+      DashboardBody: !Sub |
+        {
+          "widgets": [
+            {
+              "type": "metric",
+              "x": 0, "y": 0, "width": 12, "height": 6,
+              "properties": {
+                "view": "timeSeries",
+                "title": "Report status counts",
+                "region": "${AWS::Region}",
+                "stat": "Sum",
+                "period": 300,
+                "metrics": [
+                  ["${MetricNamespace}", "ReportStatus", "Status", "RECEIVED", "Project", "${ProjectTag}"],
+                  ["${MetricNamespace}", "ReportStatus", "Status", "PROCESSED", "Project", "${ProjectTag}"],
+                  ["${MetricNamespace}", "ReportStatus", "Status", "REJECTED", "Project", "${ProjectTag}"],
+                  ["${MetricNamespace}", "ReportStatus", "Status", "FAILED", "Project", "${ProjectTag}"]
+                ]
+              }
+            },
+            {
+              "type": "metric",
+              "x": 12, "y": 0, "width": 12, "height": 6,
+              "properties": {
+                "view": "timeSeries",
+                "title": "AWS errors",
+                "region": "${AWS::Region}",
+                "stat": "Sum",
+                "period": 300,
+                "metrics": [
+                  ["AWS/Lambda", "Errors", "FunctionName", "${ModerateFunctionName}"],
+                  ["AWS/Lambda", "Errors", "FunctionName", "${ClassifyFunctionName}"],
+                  ["AWS/Lambda", "Errors", "FunctionName", "${SaveResultFunctionName}"],
+                  ["AWS/Lambda", "Errors", "FunctionName", "SmartCity-HandleFailure"],
+                  ["AWS/States", "ExecutionsFailed", "StateMachineArn", "${StateMachineArn}"],
+                  ["AWS/ApiGateway", "${ApiGatewayMetricName}", "ApiId", "${ExistingHttpApiId}", "Stage", "${ApiStageName}"]
+                ]
+              }
+            }
+          ]
+        }
 
 Outputs:
+  SecuredImagesBucketName:
+    Condition: CreateSecuredBucket
+    Value: !Ref SecuredImagesBucket
+  ReportsTableNameOutput:
+    Description: DynamoDB table used for report metadata.
+    Value: !Ref ReportsTableName
+  FailureTopicArnOutput:
+    Description: SNS topic used for workflow failure alerts.
+    Value: !If [CreateDataResources, !Ref ProvisionedFailureTopic, !Ref FailureTopicArn]
   HandleFailureFunctionArn:
     Description: Lambda ARN used by the Step Functions failure state.
     Value: !GetAtt HandleFailureFunction.Arn
+  MonitoringDashboardName:
+    Description: CloudWatch dashboard for report status and Lambda errors.
+    Value: !Sub ${ProjectTag}-Monitoring

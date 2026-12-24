@@ -37,3 +37,47 @@ File `docs/architecture.drawio` là bản nguồn chi tiết có thể chỉnh s
 ## Trạng thái
 
 - **Hiện tại:** Hoàn thành phần lớn Tuần 2 / Phase 1 — đã kiểm thử upload, Rekognition, validate report, moderation, classification, SaveResult, Step Functions, SNS, DynamoDB, CloudWatch và S3 workflow. Tuần 3 tập trung integration end-to-end, security, monitoring và tự động hóa IaC.
+
+## Buổi 4–5: CloudWatch và IaC
+
+`infrastructure/template.yaml` chứa phần monitoring có thể triển khai an toàn cùng các tài nguyên đã tạo thủ công:
+
+- Metric tùy chỉnh `SmartCity/Reports/ReportStatus` với dimension `Status` (`RECEIVED`, `PROCESSED`, `REJECTED`, `FAILED`). Lambda chỉ ghi `reportId`, `executionArn` và trạng thái; không ghi email, mô tả, tọa độ, presigned URL hay thông tin xác thực.
+- Alarm cho `AWS/States:ExecutionsFailed`, lỗi của các Lambda xử lý và `AWS/ApiGateway:5xx`/`5XXError`, gửi hành động tới `FailureTopicArn`.
+- Dashboard `${ProjectTag}-Monitoring` hiển thị các metric trạng thái và lỗi Lambda.
+- Log group do template tạo dùng retention 7 hoặc 14 ngày. Với log group đã tồn tại, kiểm tra tên trước khi bật `ProvisionLogGroups=true` để tránh lỗi trùng tài nguyên.
+
+### Kiểm tra và build
+
+Chạy tại thư mục gốc repository:
+
+```powershell
+$env:AWS_DEFAULT_REGION = "us-east-1"
+sam validate --template-file infrastructure/template.yaml --lint
+sam build --template-file infrastructure/template.yaml
+```
+
+### Deploy với SAM
+
+`FailureTopicArn` và `StateMachineArn` phải là tài nguyên thực tế trong tài khoản. Không đặt `ProvisionSecuredBucket=true`, `ProvisionLogGroups=true` hoặc `ProvisionStateMachine=true` nếu chưa kiểm tra tên tương ứng không bị trùng.
+
+```powershell
+sam deploy `
+  --template-file .aws-sam/build/template.yaml `
+  --stack-name smartcity-monitoring `
+  --region us-east-1 `
+  --capabilities CAPABILITY_IAM `
+  --parameter-overrides `
+    ProjectTag=SmartCity-GovCitizen `
+    OwnerTag=TranXuanAn `
+    ReportsTableName=Reports `
+    FailureTopicArn="arn:aws:sns:us-east-1:<ACCOUNT_ID>:<TOPIC_NAME>" `
+    StateMachineArn="arn:aws:states:us-east-1:<ACCOUNT_ID>:stateMachine:<STATE_MACHINE_NAME>" `
+    ExistingHttpApiId=<HTTP_API_ID> `
+    ApiStageName=test `
+    LogRetentionDays=14 `
+    ProvisionLogGroups=false `
+    ProvisionStateMachine=false
+```
+
+Sau khi deploy, kiểm tra stack ở trạng thái `CREATE_COMPLETE` hoặc `UPDATE_COMPLETE`, sau đó chạy lại một ca end-to-end. Các bước gây lỗi có kiểm soát và danh sách ảnh minh chứng nằm trong [`docs/cloudwatch-monitoring.md`](docs/cloudwatch-monitoring.md).
