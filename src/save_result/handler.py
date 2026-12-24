@@ -21,6 +21,9 @@ AWS_REGION = os.environ.get("AWS_REGION") or os.environ.get("AWS_DEFAULT_REGION"
 
 _dynamodb_resource = None
 _sns_client = None
+_cloudwatch_client = None
+METRIC_NAMESPACE = os.environ.get("METRIC_NAMESPACE", "SmartCity/Reports")
+PROJECT_TAG = os.environ.get("PROJECT_TAG", "SmartCity-GovCitizen")
 
 
 def _dynamodb() -> Any:
@@ -39,6 +42,35 @@ def _sns() -> Any:
     return _sns_client
 
 
+def _cloudwatch() -> Any:
+    global _cloudwatch_client
+    if _cloudwatch_client is None:
+        kwargs = {"region_name": AWS_REGION} if AWS_REGION else {}
+        _cloudwatch_client = boto3.client("cloudwatch", **kwargs)
+    return _cloudwatch_client
+
+
+def _publish_status_metric(status: str) -> None:
+    """Publish a status counter; monitoring failure must not hide the result."""
+    try:
+        _cloudwatch().put_metric_data(
+            Namespace=METRIC_NAMESPACE,
+            MetricData=[
+                {
+                    "MetricName": "ReportStatus",
+                    "Dimensions": [
+                        {"Name": "Status", "Value": status},
+                        {"Name": "Project", "Value": PROJECT_TAG},
+                    ],
+                    "Unit": "Count",
+                    "Value": 1,
+                }
+            ],
+        )
+    except Exception:
+        logger.exception("Could not publish report status metric status=%s", status)
+
+
 def _unwrap_event(event: Dict[str, Any]) -> Dict[str, Any]:
     """Accept direct Step Functions input and Lambda service-integration output."""
     if not isinstance(event, dict):
@@ -53,6 +85,11 @@ def _unwrap_event(event: Dict[str, Any]) -> Dict[str, Any]:
 
     if not isinstance(payload, dict):
         raise ValueError("Payload must be a JSON object")
+    if isinstance(payload.get("workflow"), dict):
+        payload = {
+            **payload["workflow"],
+            "executionArn": payload.get("executionArn"),
+        }
     return payload
 
 
@@ -204,15 +241,29 @@ def lambda_handler(event: Dict[str, Any], context: Any) -> Dict[str, Any]:
         raise RuntimeError("SNS_TOPIC_ARN is not configured")
 
     result = _result_fields(_unwrap_event(event))
+    payload = _unwrap_event(event)
+    execution_arn = _first_string(payload, "executionArn")
     updated_at = datetime.now(timezone.utc).isoformat().replace("+00:00", "Z")
 
     logger.info(
-        "Saving report result: reportId=%s status=%s",
+        "Saving report result: reportId=%s status=%s executionArn=%s",
         result["reportId"],
         result["status"],
+        execution_arn or "unknown",
     )
     _update_report(result, updated_at)
     message_id = _publish_notification(result)
+    logger.info(
+        json.dumps(
+            {
+                "event": "report_status",
+                "reportId": result["reportId"],
+                "status": result["status"],
+                "executionArn": execution_arn,
+            }
+        )
+    )
+    _publish_status_metric(result["status"])
 
     response = {
         "reportId": result["reportId"],

@@ -85,6 +85,27 @@ class ValidateInitTests(unittest.TestCase):
         self.table.put_item.assert_not_called()
         self.start.assert_not_called()
 
+    def test_rejects_body_over_utf8_byte_limit_before_writing(self):
+        payload = dict(self.payload, extra="ả" * 3000)
+        with self.assertLogs(handler.logger, level="WARNING") as logs:
+            response = handler.lambda_handler(
+                {"body": json.dumps(payload, ensure_ascii=False)}, None
+            )
+        self.assertEqual(response["statusCode"], 413)
+        self.assertNotIn(payload["email"], "\n".join(logs.output))
+        self.table.put_item.assert_not_called()
+        self.start.assert_not_called()
+
+    def test_rejects_invalid_coordinates_and_does_not_log_field_values(self):
+        self.payload.update(lat=91, lng=-181)
+        with self.assertLogs(handler.logger, level="WARNING") as logs:
+            response = self.invoke()
+        self.assertEqual(response["statusCode"], 400)
+        self.assertEqual(set(json.loads(response["body"])["errors"]), {"lat", "lng"})
+        self.assertNotIn(self.payload["email"], "\n".join(logs.output))
+        self.table.put_item.assert_not_called()
+        self.start.assert_not_called()
+
     def test_reuses_step_functions_client_across_invocations(self):
         self.assertEqual(self.invoke()["statusCode"], 202)
         self.assertEqual(self.invoke()["statusCode"], 202)

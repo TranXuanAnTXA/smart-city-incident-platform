@@ -18,9 +18,13 @@ logger.setLevel(logging.INFO)
 
 dynamodb = boto3.resource("dynamodb")
 _sfn_client = None
+_cloudwatch_client = None
 
 REPORTS_TABLE = os.environ.get("REPORTS_TABLE")
+METRIC_NAMESPACE = os.environ.get("METRIC_NAMESPACE", "SmartCity/Reports")
+PROJECT_TAG = os.environ.get("PROJECT_TAG", "SmartCity-GovCitizen")
 MAX_DESCRIPTION_LENGTH = 500
+MAX_BODY_BYTES = 8 * 1024
 ALLOWED_TYPES = {"pothole", "trash", "flood"}
 EMAIL_PATTERN = re.compile(r"^[^\s@]+@[^\s@]+\.[^\s@]+$")
 
@@ -31,6 +35,36 @@ def _step_functions() -> Any:
     if _sfn_client is None:
         _sfn_client = boto3.client("stepfunctions")
     return _sfn_client
+
+
+def _cloudwatch() -> Any:
+    """Reuse the CloudWatch client used for operational report metrics."""
+    global _cloudwatch_client
+    if _cloudwatch_client is None:
+        _cloudwatch_client = boto3.client("cloudwatch")
+    return _cloudwatch_client
+
+
+def _publish_status_metric(status: str) -> None:
+    """Publish a non-critical status counter without exposing report data."""
+    try:
+        _cloudwatch().put_metric_data(
+            Namespace=METRIC_NAMESPACE,
+            MetricData=[
+                {
+                    "MetricName": "ReportStatus",
+                    "Dimensions": [
+                        {"Name": "Status", "Value": status},
+                        {"Name": "Project", "Value": PROJECT_TAG},
+                    ],
+                    "Unit": "Count",
+                    "Value": 1,
+                }
+            ],
+        )
+    except Exception:
+        # Monitoring must not turn an accepted report into a failed API request.
+        logger.exception("Could not publish report status metric status=%s", status)
 
 
 def _response(status_code: int, body: Dict[str, Any]) -> Dict[str, Any]:
@@ -132,11 +166,19 @@ def lambda_handler(event: Dict[str, Any], context: Any) -> Dict[str, Any]:
         logger.error("REPORTS_TABLE environment variable is not configured")
         return _response(500, {"message": "REPORTS_TABLE is not configured"})
 
+    raw_body = event.get("body")
+    if isinstance(raw_body, str) and len(raw_body.encode("utf-8")) > MAX_BODY_BYTES:
+        logger.warning("Report request body exceeded the size limit")
+        return _response(413, {"message": "Request body exceeds 8192 bytes"})
+    if event.get("isBase64Encoded"):
+        logger.warning("Report request body must be JSON text")
+        return _response(400, {"message": "Request body must be JSON text"})
+
     try:
         payload = _parse_body(event)
-    except ValueError as exc:
-        logger.warning("Invalid request body: %s", exc)
-        return _response(400, {"message": str(exc)})
+    except ValueError:
+        logger.warning("Invalid report request body")
+        return _response(400, {"message": "Body must contain a valid JSON object"})
 
     validation_errors = _validate_payload(payload)
     if validation_errors:
@@ -175,11 +217,17 @@ def lambda_handler(event: Dict[str, Any], context: Any) -> Dict[str, Any]:
     try:
         table = dynamodb.Table(REPORTS_TABLE)
         table.put_item(Item=item)
-    except ClientError:
-        logger.exception("DynamoDB write failed for report ID: %s", report_id)
+    except (ClientError, BotoCoreError):
+        logger.error("DynamoDB write failed for reportId=%s", report_id)
         return _response(500, {"message": "Could not save report"})
 
     logger.info("DynamoDB write succeeded for report ID: %s", report_id)
+    logger.info(
+        json.dumps(
+            {"event": "report_status", "reportId": report_id, "status": "RECEIVED"}
+        )
+    )
+    _publish_status_metric("RECEIVED")
 
     try:
         execution = _step_functions().start_execution(

@@ -91,6 +91,11 @@ def _input_values(event: Dict[str, Any]) -> Tuple[Optional[str], str]:
     return (report_id.strip() if isinstance(report_id, str) else None), image_key
 
 
+def _execution_arn(event: Dict[str, Any]) -> Optional[str]:
+    value = event.get("executionArn") if isinstance(event, dict) else None
+    return value.strip() if isinstance(value, str) and value.strip() else None
+
+
 def _load_mapping() -> Dict[str, Dict[str, str]]:
     mapping: Dict[str, Dict[str, str]] = {}
     try:
@@ -149,6 +154,7 @@ def lambda_handler(event: Dict[str, Any], context: Any) -> Dict[str, Any]:
         raise RuntimeError("IMAGES_BUCKET is not configured")
 
     report_id, image_key = _input_values(event)
+    execution_arn = _execution_arn(event)
     response = _rekognition().detect_labels(
         Image={"S3Object": {"Bucket": IMAGES_BUCKET, "Name": image_key}},
         MaxLabels=MAX_LABELS,
@@ -165,19 +171,21 @@ def lambda_handler(event: Dict[str, Any], context: Any) -> Dict[str, Any]:
     }
     if report_id is not None:
         result["reportId"] = report_id
+    if execution_arn is not None:
+        result["executionArn"] = execution_arn
 
     if suggested_type == "unknown":
         logger.warning(
-            "No mapping found: reportId=%s imageKey=%s labels=%s",
+            "No mapping found: reportId=%s executionArn=%s labelCount=%s",
             report_id,
-            image_key,
-            labels,
+            execution_arn or "unknown",
+            len(labels),
         )
     else:
         logger.info(
-            "Incident classified: reportId=%s imageKey=%s suggestedType=%s confidence=%s",
+            "Incident classified: reportId=%s executionArn=%s suggestedType=%s confidence=%s",
             report_id,
-            image_key,
+            execution_arn or "unknown",
             suggested_type,
             confidence,
         )

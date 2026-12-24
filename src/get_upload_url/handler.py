@@ -7,12 +7,13 @@ import uuid
 from typing import Any, Dict, Optional
 
 import boto3
+from botocore.config import Config
 
 
-s3 = boto3.client("s3")
+s3 = boto3.client("s3", config=Config(signature_version="s3v4"))
 
 BUCKET_NAME = os.environ.get("UPLOAD_BUCKET_NAME") or os.environ.get("BUCKET_NAME")
-PRESIGNED_URL_EXPIRES_IN = int(os.environ.get("PRESIGNED_URL_EXPIRES_IN", "900"))
+MAX_URL_TTL_SECONDS = 300
 CORS_ALLOW_ORIGIN = os.environ.get("CORS_ALLOW_ORIGIN", "http://localhost:5173")
 
 # The object key is intentionally .jpg, so only JPEG uploads are accepted.
@@ -25,11 +26,12 @@ def _response(status_code: int, body: Dict[str, Any]) -> Dict[str, Any]:
         "statusCode": status_code,
         "headers": {
             "Content-Type": "application/json",
+            "Cache-Control": "no-store",
             "Access-Control-Allow-Origin": CORS_ALLOW_ORIGIN,
             "Access-Control-Allow-Headers": "Content-Type",
             "Access-Control-Allow-Methods": "GET,OPTIONS",
         },
-        "body": json.dumps(body),
+        "body": "" if status_code == 204 else json.dumps(body),
     }
 
 
@@ -48,7 +50,8 @@ def _safe_report_id(report_id: str) -> str:
 
 def lambda_handler(event: Dict[str, Any], context: Any) -> Dict[str, Any]:
     """Return a presigned PUT URL; the image bytes never pass through API Gateway."""
-    if event.get("requestContext", {}).get("http", {}).get("method") == "OPTIONS":
+    method = event.get("requestContext", {}).get("http", {}).get("method") or event.get("httpMethod")
+    if method == "OPTIONS":
         return _response(204, {})
 
     if not BUCKET_NAME:
@@ -71,6 +74,13 @@ def lambda_handler(event: Dict[str, Any], context: Any) -> Dict[str, Any]:
     s3_key = f"uploads/{name_prefix}-{uuid.uuid4().hex}.jpg"
 
     try:
+        expires_in = int(os.environ.get("PRESIGNED_URL_EXPIRES_IN", str(MAX_URL_TTL_SECONDS)))
+    except ValueError:
+        return _response(500, {"message": "Invalid upload URL expiration configuration"})
+    if not 1 <= expires_in <= MAX_URL_TTL_SECONDS:
+        return _response(500, {"message": "Invalid upload URL expiration configuration"})
+
+    try:
         upload_url = s3.generate_presigned_url(
             ClientMethod="put_object",
             Params={
@@ -78,7 +88,7 @@ def lambda_handler(event: Dict[str, Any], context: Any) -> Dict[str, Any]:
                 "Key": s3_key,
                 "ContentType": content_type,
             },
-            ExpiresIn=PRESIGNED_URL_EXPIRES_IN,
+            ExpiresIn=expires_in,
             HttpMethod="PUT",
         )
     except Exception:

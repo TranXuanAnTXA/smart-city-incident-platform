@@ -114,6 +114,11 @@ def _input_values(event: Dict[str, Any]) -> Tuple[str, str]:
     return report_id, image_key
 
 
+def _execution_arn(event: Dict[str, Any]) -> str | None:
+    value = event.get("executionArn") if isinstance(event, dict) else None
+    return value.strip() if isinstance(value, str) and value.strip() else None
+
+
 def _quarantine_key(image_key: str) -> str:
     """Preserve the object name while moving it from uploads/ to quarantine/."""
     return f"quarantine/{image_key[len('uploads/') :]}"
@@ -173,12 +178,12 @@ def lambda_handler(event: Dict[str, Any], context: Any) -> Dict[str, Any]:
     """Moderate an image; operational failures raise so Step Functions can catch them."""
     table_name, bucket = _configuration()
     report_id, image_key = _input_values(event)
+    execution_arn = _execution_arn(event)
 
     logger.info(
-        "Starting moderation: reportId=%s bucket=%s imageKey=%s",
+        "Starting moderation: reportId=%s executionArn=%s",
         report_id,
-        bucket,
-        image_key,
+        execution_arn or "unknown",
     )
     moderation_response = _rekognition().detect_moderation_labels(
         Image={"S3Object": {"Bucket": bucket, "Name": image_key}},
@@ -194,14 +199,14 @@ def lambda_handler(event: Dict[str, Any], context: Any) -> Dict[str, Any]:
             "status": "PASSED",
             "imageKey": image_key,
             "moderationLabels": [],
+            "executionArn": execution_arn,
         }
 
     quarantine_key = _quarantine_key(image_key)
     logger.warning(
-        "Moderation labels detected: reportId=%s labels=%s quarantineKey=%s",
+        "Moderation labels detected: reportId=%s labelCount=%s",
         report_id,
-        response_labels,
-        quarantine_key,
+        len(response_labels),
     )
 
     try:
@@ -210,9 +215,9 @@ def lambda_handler(event: Dict[str, Any], context: Any) -> Dict[str, Any]:
             Key=quarantine_key,
             CopySource={"Bucket": bucket, "Key": image_key},
         )
-    except Exception as exc:
-        logger.exception("Could not copy image to quarantine: %s", image_key)
-        raise RuntimeError("Could not quarantine image") from exc
+    except Exception:
+        logger.error("Could not copy image to quarantine: reportId=%s", report_id)
+        raise RuntimeError("Could not quarantine image") from None
 
     try:
         _mark_rejected(
@@ -222,20 +227,19 @@ def lambda_handler(event: Dict[str, Any], context: Any) -> Dict[str, Any]:
             storage_labels,
             table_name,
         )
-    except Exception as exc:
-        logger.exception("Could not update rejected report: %s", report_id)
-        raise RuntimeError("Could not update rejected report") from exc
+    except Exception:
+        logger.error("Could not update rejected report: reportId=%s", report_id)
+        raise RuntimeError("Could not update rejected report") from None
 
     try:
         _s3().delete_object(Bucket=bucket, Key=image_key)
     except Exception as exc:
-        logger.exception("Could not delete original image: %s", image_key)
+        logger.error("Could not delete original image: reportId=%s", report_id)
         raise RuntimeError("Could not delete original image") from exc
 
     logger.info(
-        "Image quarantined and original deleted: reportId=%s quarantineKey=%s",
+        "Image quarantined: reportId=%s",
         report_id,
-        quarantine_key,
     )
     return {
         "reportId": report_id,
@@ -243,4 +247,5 @@ def lambda_handler(event: Dict[str, Any], context: Any) -> Dict[str, Any]:
         "imageKey": image_key,
         "quarantineKey": quarantine_key,
         "moderationLabels": response_labels,
+        "executionArn": execution_arn,
     }
