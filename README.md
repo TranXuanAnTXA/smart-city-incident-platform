@@ -40,44 +40,45 @@ File `docs/architecture.drawio` là bản nguồn chi tiết có thể chỉnh s
 
 ## Buổi 4–5: CloudWatch và IaC
 
-`infrastructure/template.yaml` chứa phần monitoring có thể triển khai an toàn cùng các tài nguyên đã tạo thủ công:
+Template SAM tạo pipeline riêng tại `us-east-1` gồm HTTP API, sáu Lambda, Step Functions, S3, DynamoDB, SNS và CloudWatch. Lambda và state machine dùng `LabRole`. S3, DynamoDB và bucket policy có chính sách giữ lại dữ liệu khi stack bị xóa hoặc tài nguyên bị thay thế. Quy tắc hết hạn ảnh cách ly mặc định tắt.
 
-- Metric tùy chỉnh `SmartCity/Reports/ReportStatus` với dimension `Status` (`RECEIVED`, `PROCESSED`, `REJECTED`, `FAILED`). Lambda chỉ ghi `reportId`, `executionArn` và trạng thái; không ghi email, mô tả, tọa độ, presigned URL hay thông tin xác thực.
-- Alarm cho `AWS/States:ExecutionsFailed`, lỗi của các Lambda xử lý và `AWS/ApiGateway:5xx`/`5XXError`, gửi hành động tới `FailureTopicArn`.
-- Dashboard `${ProjectTag}-Monitoring` hiển thị các metric trạng thái và lỗi Lambda.
-- Log group do template tạo dùng retention 7 hoặc 14 ngày. Với log group đã tồn tại, kiểm tra tên trước khi bật `ProvisionLogGroups=true` để tránh lỗi trùng tài nguyên.
+Các alarm gửi về SNS topic của stack. Dashboard dùng namespace `SmartCity/<tên-stack>` để phân biệt số liệu của stack với pipeline tạo thủ công.
+
+AWS SAM thay các placeholder ARN trong `infrastructure/step-functions-moderation.asl.json` khi deploy. Để kiểm tra một state bằng TestState, lấy định nghĩa đã được thay ARN từ workflow đã deploy, hoặc thay các placeholder trong bản sao dùng riêng cho phép thử.
 
 ### Kiểm tra và build
 
-Chạy tại thư mục gốc repository:
+Chạy tại thư mục gốc repo với AWS SAM CLI và Python 3.13:
 
 ```powershell
-$env:AWS_DEFAULT_REGION = "us-east-1"
-sam validate --template-file infrastructure/template.yaml --lint
+sam validate --template-file infrastructure/template.yaml --lint --region us-east-1
 sam build --template-file infrastructure/template.yaml
+python -m unittest discover -s tests -p 'test_*.py'
 ```
 
-### Deploy với SAM
+### Xem trước change set và deploy
 
-`FailureTopicArn` và `StateMachineArn` phải là tài nguyên thực tế trong tài khoản. Không đặt `ProvisionSecuredBucket=true`, `ProvisionLogGroups=true` hoặc `ProvisionStateMachine=true` nếu chưa kiểm tra tên tương ứng không bị trùng.
+Kết nối AWS CLI với phiên Learner Lab hiện tại. Dùng tên stack mới, tối đa 40 ký tự để các tên Lambda tạo từ tên stack nằm trong giới hạn AWS.
 
 ```powershell
+aws sts get-caller-identity --region us-east-1
 sam deploy `
   --template-file .aws-sam/build/template.yaml `
-  --stack-name smartcity-monitoring `
+  --stack-name smartcity-week3-iac `
   --region us-east-1 `
-  --capabilities CAPABILITY_IAM `
-  --parameter-overrides `
-    ProjectTag=SmartCity-GovCitizen `
-    OwnerTag=TranXuanAn `
-    ReportsTableName=Reports `
-    FailureTopicArn="arn:aws:sns:us-east-1:<ACCOUNT_ID>:<TOPIC_NAME>" `
-    StateMachineArn="arn:aws:states:us-east-1:<ACCOUNT_ID>:stateMachine:<STATE_MACHINE_NAME>" `
-    ExistingHttpApiId=<HTTP_API_ID> `
-    ApiStageName=test `
-    LogRetentionDays=14 `
-    ProvisionLogGroups=false `
-    ProvisionStateMachine=false
+  --resolve-s3 `
+  --no-execute-changeset `
+  --parameter-overrides OwnerTag=TranXuanAn
 ```
 
-Sau khi deploy, kiểm tra stack ở trạng thái `CREATE_COMPLETE` hoặc `UPDATE_COMPLETE`, sau đó chạy lại một ca end-to-end. Các bước gây lỗi có kiểm soát và danh sách ảnh minh chứng nằm trong [`docs/cloudwatch-monitoring.md`](docs/cloudwatch-monitoring.md).
+Nếu cần email minh chứng, thêm `NotificationEmail=<email nhận thử>` vào tham số rồi xác nhận subscription do SNS gửi. Vào CloudFormation xem change set và chỉ thực thi khi đúng stack đích, đúng tài nguyên và không động tới tài nguyên tạo tay.
+
+### Kiểm thử sau khi stack hoàn tất
+
+```powershell
+aws cloudformation describe-stacks `
+  --stack-name smartcity-week3-iac --region us-east-1 `
+  --query 'Stacks[0].{Status:StackStatus,Outputs:Outputs}' --output table
+```
+
+Dùng `ApiBaseUrl` cho cả hai route. Gọi `GET /upload-url?content_type=image%2Fjpeg`, PUT JPEG với header `Content-Type: image/jpeg`, rồi gửi `POST /reports` với key vừa upload. Kiểm tra HTTP 202 và ghi lại `reportId` cùng `executionArn`. Tra execution trong `IncidentWorkflowArn`, xác nhận item `REPORT#<reportId>` trong `ReportsTableName` chuyển `PROCESSED`, rồi kiểm tra dashboard của stack. Che presigned URL và dữ liệu người dùng trong ảnh minh chứng.
