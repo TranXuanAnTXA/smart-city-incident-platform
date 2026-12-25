@@ -4,9 +4,9 @@
   "States": {
     "ModerateImage": {
       "Type": "Task",
-      "Resource": "arn:aws:states:::lambda:invoke",
+      "Resource": "${LambdaInvoke}",
       "Parameters": {
-        "FunctionName": "arn:aws:lambda:us-east-1:891376926827:function:SmartCity-ModerateImage",
+        "FunctionName": "${ModerateImageArn}",
         "Payload": {
           "reportId.$": "$.reportId",
           "imageKey.$": "$.imageKey",
@@ -57,9 +57,9 @@
     },
     "ClassifyIncident": {
       "Type": "Task",
-      "Resource": "arn:aws:states:::lambda:invoke",
+      "Resource": "${LambdaInvoke}",
       "Parameters": {
-        "FunctionName": "arn:aws:lambda:us-east-1:891376926827:function:SmartCity-ClassifyIncident",
+        "FunctionName": "${ClassifyIncidentArn}",
         "Payload": {
           "reportId.$": "$.reportId",
           "imageKey.$": "$.imageKey",
@@ -94,9 +94,9 @@
     },
     "SaveResult": {
       "Type": "Task",
-      "Resource": "arn:aws:states:::lambda:invoke",
+      "Resource": "${LambdaInvoke}",
       "Parameters": {
-        "FunctionName": "arn:aws:lambda:us-east-1:891376926827:function:SmartCity-SaveResult",
+        "FunctionName": "${SaveResultArn}",
         "Payload": {
           "workflow.$": "$",
           "executionArn.$": "$$.Execution.Id"
@@ -127,9 +127,9 @@
     },
     "HandleFailure": {
       "Type": "Task",
-      "Resource": "arn:aws:states:::lambda:invoke",
+      "Resource": "${LambdaInvoke}",
       "Parameters": {
-        "FunctionName": "arn:aws:lambda:us-east-1:891376926827:function:SmartCity-HandleFailure",
+        "FunctionName": "${HandleFailureArn}",
         "Payload": {
           "reportId.$": "$.reportId",
           "executionArn.$": "$$.Execution.Id",
