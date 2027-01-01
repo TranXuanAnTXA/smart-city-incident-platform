@@ -63,6 +63,14 @@ sam build --template-file infrastructure/template.yaml
 python -m unittest discover -s tests -p 'test_*.py'
 ```
 
+Để tạo báo cáo kiểm thử có kèm commit Git hiện tại và thời gian chạy:
+
+```powershell
+python scripts/test_report.py
+```
+
+Script tự động trả về exit code `0` khi toàn bộ test đạt và exit code `1` nếu có failure hoặc error. File được đặt ngoài `tests/` để không bị `unittest discover` nhận nhầm là test case.
+
 ### Xem trước change set và deploy
 
 Kết nối AWS CLI với phiên Learner Lab hiện tại. Dùng tên stack mới, tối đa 40 ký tự để các tên Lambda tạo từ tên stack nằm trong giới hạn AWS.
