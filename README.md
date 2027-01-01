@@ -2,7 +2,7 @@
 
 **Đề tài:** Citizen Urban Incident Reporting System with Image Moderation (Hệ thống báo cáo sự cố đô thị, có kiểm duyệt ảnh)
 
-Hệ thống cho phép công dân gửi báo cáo sự cố đô thị kèm ảnh và tọa độ để tự động kiểm duyệt nội dung, gợi ý loại sự cố và định tuyến tới cơ quan phụ trách. Dự án được xây dựng theo kiến trúc serverless trên AWS (AWS Learner Lab, region `us-east-1`, sử dụng `LabRole`) với các dịch vụ: S3, API Gateway, Lambda, Step Functions, Rekognition, DynamoDB, SNS và CloudWatch.
+Hệ thống tiếp nhận báo cáo sự cố đô thị kèm ảnh và tọa độ, tự động kiểm duyệt ảnh, gợi ý loại sự cố và gửi thông báo kết quả. Dự án được xây dựng theo kiến trúc serverless trên AWS (AWS Learner Lab, region `us-east-1`, sử dụng `LabRole`) với S3, API Gateway, Lambda, Step Functions, Rekognition, DynamoDB, SNS và CloudWatch.
 
 ## Thông tin chung
 
@@ -15,7 +15,7 @@ Hệ thống cho phép công dân gửi báo cáo sự cố đô thị kèm ản
 ## Cấu trúc thư mục
 
 - `docs/` — Sơ đồ kiến trúc, đặc tả API, bảng ánh xạ nhãn, nhật ký làm việc và minh chứng triển khai.
-- `docs/architecture.drawio` và `docs/architecture.png` — Sơ đồ kiến trúc Phase 1 ở dạng có thể chỉnh sửa và ảnh xem nhanh.
+- [`docs/ard-smart-city.drawio`](docs/ard-smart-city.drawio) — Bộ sơ đồ kiến trúc hiện tại, có thể chỉnh sửa trong Draw.io.
 - `docs/evidence/week1/` — Thư mục lưu ảnh chụp minh chứng thực hành AWS Learner Lab Tuần 1.
 - `infrastructure/` — Khung định nghĩa hạ tầng IaC bằng AWS SAM / CloudFormation (`template.yaml`).
 - `src/validate_init/` — Lambda kiểm tra dữ liệu đầu vào và tạo báo cáo ban đầu.
@@ -28,11 +28,18 @@ Hệ thống cho phép công dân gửi báo cáo sự cố đô thị kèm ản
 - `tests/` — Unit test cho moderation, classification và SaveResult.
 - `tests/sample-images/` — Ảnh mẫu dùng để thử nghiệm nhận diện.
 
-## Kiến trúc hệ thống (Phase 1)
+## Kiến trúc hệ thống
 
-![Kiến trúc Phase 1](docs/architecture.png)
+![Tổng quan đường đi của một báo cáo sự cố đô thị](docs/ard-01-tong-quan-duong-di-bao-cao.png)
 
-File `docs/architecture.drawio` là bản nguồn chi tiết có thể chỉnh sửa; `docs/architecture.png` dùng để xem nhanh và sơ lược trong repository.
+Máy khách tải JPEG trực tiếp lên S3 qua URL ký sẵn, sau đó gửi thông tin sự cố qua API Gateway. Lambda kiểm tra dữ liệu, ghi `RECEIVED` vào DynamoDB, khởi chạy Step Functions và trả HTTP `202` kèm mã báo cáo. Workflow xử lý bất đồng bộ và ghi kết quả `PROCESSED`, `REJECTED` hoặc `FAILED`.
+
+Mở [bộ ARD trong Draw.io](docs/ard-smart-city.drawio) để xem và chỉnh sửa các sơ đồ. Các ảnh dưới đây dùng để xem nhanh hoặc chèn vào slide.
+
+- [Tổng quan đường đi của báo cáo](docs/ard-01-tong-quan-duong-di-bao-cao.png)
+- [Luồng xử lý chi tiết trên AWS](docs/ard-02-luong-xu-ly-chi-tiet.png)
+- [Luồng xử lý của sáu Lambda](docs/ard-03-luong-sau-lambda.png)
+- [Sơ đồ tuần tự hợp nhất ba nhánh](docs/ard-07-tuan-tu-hop-nhat.png)
 
 ## Trạng thái
 
