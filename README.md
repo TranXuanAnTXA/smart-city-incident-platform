@@ -39,7 +39,7 @@ Mở [bộ ARD trong Draw.io](docs/ard-smart-city.drawio) để xem và chỉnh 
 - [Tổng quan đường đi của báo cáo](docs/ard-01-tong-quan-duong-di-bao-cao.png)
 - [Luồng xử lý chi tiết trên AWS](docs/ard-02-luong-xu-ly-chi-tiet.png)
 - [Luồng xử lý của sáu Lambda](docs/ard-03-luong-sau-lambda.png)
-- [Sơ đồ tuần tự hợp nhất ba nhánh](docs/ard-07-tuan-tu-hop-nhat.png)
+- [Sơ đồ tuần tự hợp nhất ba nhánh](docs/ard-04-tuan-tu-hop-nhat.png)
 
 ## Trạng thái
 
